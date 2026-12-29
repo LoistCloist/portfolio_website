@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codebook_UI code map</title>
+<meta name="claude:search" content="An interactive map of a codebase, also called a dependency graph or treemap. Every file is a block inside its folder, sized by its length and shaded by how many files import it. Select a file to draw lines to what it imports and what imports it, search by name, open folders and see what a change could affect.">
+<script>if(/^#(dark|light)$/.test(location.hash))document.documentElement.dataset.theme=location.hash.slice(1)</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceef2);--mid:light-dark(#575c66,#a3a9b5);--line:light-dark(#c9ccd2,#3a404b);--out:light-dark(#0b4f8a,#6db3f2);--in:light-dark(#c1121f,#ff7a80);
+--f0:light-dark(#f1f2f4,#1b2028);--f1:light-dark(#dcdfe4,#2b323d);--f2:light-dark(#b9bec7,#434c5a);--f3:light-dark(#5f6672,#a9b1be);--f4:light-dark(#1d222c,#f1f3f6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Literata,Charter,Georgia,serif;overflow-x:clip}
+header,main{max-width:1600px;margin:auto;padding:0 max(2.5vw,16px)}
+header{padding-top:20px;padding-bottom:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:12px 28px;align-items:end}
+h1{font-size:clamp(1.7rem,3.4vw,2.4rem);line-height:1.05;margin:0 0 6px;overflow-wrap:anywhere}
+h2{font-size:1.4rem;line-height:1.15;margin:0 0 4px;overflow-wrap:anywhere}
+h3{font-size:1rem;margin:22px 0 4px}
+p{margin:0}.mid{color:var(--mid);font-size:.9rem}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--out);outline-offset:2px}
+.find{position:relative}
+#q{width:100%;height:44px;padding:0 12px;background:var(--bg);border:1px solid var(--ink);border-radius:0}
+#hits{position:absolute;inset:44px 0 auto;z-index:3;max-height:320px;overflow:auto;background:var(--bg);border:1px solid var(--ink);border-top:0}
+#hits:empty{display:none}
+.tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;border-top:1px solid var(--ink);padding-top:6px}
+#path button{min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:.2em}
+#path span{padding:0 4px;font-weight:600}
+.tools label{display:inline-flex;gap:8px;align-items:center;min-height:44px;margin-left:20px}
+.tools input{width:20px;height:20px;accent-color:var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:28px;padding-bottom:20px}
+#map{display:block;width:100%;height:max(440px,calc(100vh - 210px));user-select:none;-webkit-user-select:none}
+#map text{font:12px Literata,Charter,Georgia,serif;fill:var(--ink);pointer-events:none}
+.d>rect{fill:var(--bg);stroke:var(--mid);cursor:pointer}.d>text{font-weight:600}
+.f>rect{cursor:pointer;stroke:transparent;stroke-width:2}
+.s0>rect{fill:var(--f0)}.s1>rect{fill:var(--f1)}.s2>rect{fill:var(--f2)}.s3>rect{fill:var(--f3)}.s4>rect{fill:var(--f4)}
+#map .s3>text,#map .s4>text{fill:var(--bg)}
+g:hover>rect{stroke:var(--ink)}
+.pick .f{opacity:.28}.pick .f.on{opacity:1}
+.f.o>rect{stroke:var(--out)}.f.i>rect{stroke:var(--in)}
+#map .me>rect{stroke:var(--ink);stroke-width:4}
+#lines{pointer-events:none;fill:none}
+.lo{stroke:var(--out)}.li{stroke:var(--in)}.la{stroke:var(--ink);opacity:.5}
+aside{height:max(440px,calc(100vh - 210px));overflow:auto;padding-right:4px}
+aside ul{list-style:none;margin:0;padding:0}
+.row{display:flex;gap:12px;justify-content:space-between;width:100%;min-height:44px;padding:5px 0;text-align:left;border-top:1px solid var(--line);align-items:center}
+#hits .row{padding:5px 12px}
+.row:hover,.row:focus-visible{background:var(--f0)}
+.row b{font-weight:600;overflow-wrap:anywhere;display:block;line-height:1.25}
+.row small{color:var(--mid);overflow-wrap:anywhere;display:block;font-size:.82rem;line-height:1.25}
+.row em{font-style:normal;white-space:nowrap}
+.o-h{color:var(--out)}.i-h{color:var(--in)}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.act button{min-height:44px;padding:0 14px;border:1px solid var(--ink)}
+.act button:hover,.act [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.key{display:flex;height:16px;margin:8px 0 4px}.key i{flex:1}
+@media(max-width:860px){header,main{grid-template-columns:minmax(0,1fr)}.tools label{margin:0 20px 0 0}#map{height:64vh;min-height:400px}aside{height:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="name"></h1><p class="mid" id="sum"></p></div>
+  <div class="find"><input id="q" type="search" placeholder="Find a file (press /)" aria-label="Find a file" autocomplete="off"><div id="hits"></div></div>
+  <div class="tools"><nav id="path" aria-label="Open folder"></nav>
+    <div><label><input type="checkbox" id="tests">Tests</label><label><input type="checkbox" id="docs">Docs and config</label></div></div>
+</header>
+<main>
+  <svg id="map" role="group" aria-label="Map of files. The search box and the lists beside it reach the same files."></svg>
+  <aside id="side" aria-live="polite"></aside>
+</main>
+<script id="data" type="application/json">{"name":"Self-Driving Ethics study website","files":[["AGENTS.md",9,1,[]],["CLAUDE.md",1,1,[]],["HANDOFF/0-foundation.md",62,1,[]],["HANDOFF/1-quality.md",41,1,[]],["HANDOFF/2-auth.md",66,1,[]],["HANDOFF/3-flow.md",83,1,[]],["HANDOFF/4-ui.md",73,1,[]],["HANDOFF/5-admin.md",70,1,[]],["HANDOFF/6-integration.md",95,1,[]],["README.md",267,1,[]],["concurrent.md",213,1,[]],["data/scenarios.json",3449,1,[]],["docker-compose.yml",21,1,[]],["docker/postgres-init/01-create-test-db.sql",2,0,[]],["docs/deploy-vercel.md",129,1,[]],["eslint.config.mjs",20,0,["eslint","eslint-config-next"]],["next.config.ts",11,0,["next"]],["package.json",49,1,[]],["postcss.config.mjs",7,0,[]],["prisma.config.ts",14,0,["dotenv","prisma"]],["prisma/migrations/20260928233802_init/migration.sql",69,0,[]],["prisma/migrations/20260929005745_enable_row_level_security/migration.sql",13,0,[]],["prisma/migrations/20261007170000_kantian_choice_optional/migration.sql",3,0,[]],["prisma/migrations/20261130220000_brake_accelerate_choices/migration.sql",3,0,[]],["prisma/migrations/migration_lock.toml",3,1,[]],["prisma/schema.prisma",105,1,[]],["prisma/seed.ts",161,0,["dotenv"]],["src/app/(study)/completed/page.tsx",22,0,["next"]],["src/app/(study)/debrief/page.tsx",24,0,["next"]],["src/app/(study)/primer/page.tsx",45,0,["next"]],["src/app/(study)/scenario/page.tsx",165,0,["next","react"]],["src/app/admin/export/participants.csv/route.ts",10,0,["next"]],["src/app/admin/export/responses.csv/route.ts",10,0,["next"]],["src/app/admin/page.tsx",244,0,["next"]],["src/app/api/auth/[...nextauth]/route.ts",3,0,[]],["src/app/api/comprehension/route.ts",50,0,[]],["src/app/api/responses/route.ts",96,0,[]],["src/app/globals.css",92,0,[]],["src/app/layout.tsx",66,0,["next"]],["src/app/page.tsx",85,0,["next"]],["src/app/study/page.tsx",12,0,["next"]],["src/auth.ts",44,0,["next-auth","server-only"]],["src/components/forms/comprehension-form.tsx",59,0,["react"]],["src/components/forms/scenario-form.tsx",149,0,["react"]],["src/components/forms/use-post-json.ts",105,0,["next","react"]],["src/components/scenario/risk-table.tsx",53,0,[]],["src/components/scenario/road-diagram.tsx",357,0,[]],["src/components/scenario/rulebook-viewer.tsx",42,0,["react"]],["src/components/scenario/scenario-diagram.tsx",378,0,[]],["src/components/server/require-step.ts",21,0,["@/generated","next","server-only"]],["src/components/server/session-bar.tsx",31,0,["next","server-only"]],["src/components/ui/dark-panel.tsx",37,0,["react"]],["src/components/ui/error-summary.tsx",59,0,["react"]],["src/components/ui/page-heading.tsx",11,0,["react"]],["src/components/ui/radio-group.tsx",95,0,["react"]],["src/components/ui/submit-button.tsx",34,0,["react-dom"]],["src/config/comprehension-answers.ts",7,0,["server-only"]],["src/config/study.ts",118,0,[]],["src/instrumentation.ts",17,0,[]],["src/lib/admin/compute.ts",275,0,["@/generated"]],["src/lib/admin/csv.ts",33,0,[]],["src/lib/admin/data.ts",22,0,["server-only"]],["src/lib/admin/export.ts",16,0,["server-only"]],["src/lib/admin/stats.ts",10,0,["server-only"]],["src/lib/auth/actions.ts",24,0,["next"]],["src/lib/auth/admin-emails.ts",18,0,[]],["src/lib/auth/callbacks.ts",52,0,["next-auth"]],["src/lib/auth/consent-cookie.ts",57,0,["next","node:crypto","server-only"]],["src/lib/auth/hash.ts",14,0,["node:crypto","server-only"]],["src/lib/auth/next-auth.d.ts",17,0,["next-auth"]],["src/lib/auth/session.ts",19,0,["next","server-only"]],["src/lib/db.ts",45,0,["@/generated","@prisma/adapter-pg","server-only"]],["src/lib/env.ts",65,0,["server-only","zod"]],["src/lib/flow/guard.ts",45,0,["server-only"]],["src/lib/flow/next-step.ts",45,0,["@/generated"]],["src/lib/flow/participant.ts",89,0,["server-only"]],["src/lib/flow/scenario.ts",99,0,["server-only"]],["src/lib/flow/shuffle.ts",20,0,["node:crypto"]],["src/lib/http.ts",93,0,["server-only"]],["src/lib/quality/index.ts",119,0,["node:crypto"]],["src/lib/quality/reliability.ts",134,0,[]],["src/lib/scenarios.ts",220,0,["node:fs","node:path","server-only","zod"]],["src/lib/scene.ts",98,0,[]],["src/lib/schemas.ts",53,0,["@/generated","zod"]],["tests/integration/auth-mock.ts",20,2,[]],["tests/integration/guards.test.ts",95,2,["vitest"]],["tests/integration/helpers.ts",69,2,["vitest"]],["tests/integration/one-response.test.ts",87,2,["vitest"]],["tests/integration/resume.test.ts",70,2,["vitest"]],["tests/stubs/server-only.ts",2,2,[]],["tests/unit/admin/compute.test.ts",266,2,["vitest"]],["tests/unit/admin/csv.test.ts",76,2,["vitest"]],["tests/unit/auth/admin-emails.test.ts",36,2,["vitest"]],["tests/unit/auth/callbacks.test.ts",106,2,["next-auth","vitest"]],["tests/unit/auth/consent-cookie.test.ts",78,2,["vitest"]],["tests/unit/auth/hash.test.ts",45,2,["vitest"]],["tests/unit/env.test.ts",49,2,["vitest"]],["tests/unit/flow/fixtures.ts",29,2,["@/generated"]],["tests/unit/flow/http.test.ts",68,2,["vitest"]],["tests/unit/flow/mocks.ts",28,2,["vitest"]],["tests/unit/flow/next-step.test.ts",62,2,["vitest"]],["tests/unit/flow/participant-scenario.test.ts",163,2,["vitest"]],["tests/unit/flow/routes.test.ts",262,2,["vitest"]],["tests/unit/flow/shuffle.test.ts",36,2,["vitest"]],["tests/unit/quality/answer-string.test.ts",77,2,["vitest"]],["tests/unit/quality/duplicates.test.ts",96,2,["vitest"]],["tests/unit/quality/reliability.test.ts",93,2,["vitest"]],["tests/unit/quality/scoring.test.ts",151,2,["vitest"]],["tests/unit/quality/straight-lining.test.ts",40,2,["vitest"]],["tests/unit/scenarios.test.ts",196,2,["node:fs","node:os","node:path","vitest"]],["tests/unit/scene.test.ts",109,2,["vitest"]],["tests/unit/schemas.test.ts",16,2,["vitest"]],["tsconfig.json",34,1,[]],["vitest.config.mts",41,0,["dotenv","node:url","vitest"]],["vitest.integration.setup.ts",16,0,["dotenv","node:child_process"]]],"links":[[26,56],[26,57],[26,68],[26,71],[26,81],[26,83],[27,49],[27,51],[27,57],[28,49],[28,51],[28,57],[29,42],[29,49],[29,53],[29,57],[30,43],[30,45],[30,46],[30,48],[30,49],[30,57],[30,76],[30,81],[30,82],[31,60],[31,62],[31,70],[32,60],[32,62],[32,70],[33,57],[33,63],[33,70],[34,41],[35,56],[35,57],[35,71],[35,73],[35,74],[35,78],[35,83],[36,57],[36,71],[36,73],[36,78],[36,81],[36,83],[38,37],[38,50],[38,57],[39,51],[39,52],[39,55],[39,57],[39,64],[39,74],[39,75],[40,74],[40,75],[41,65],[41,66],[41,68],[41,72],[42,44],[42,52],[42,54],[42,55],[42,57],[43,44],[43,47],[43,52],[43,54],[43,55],[43,57],[43,83],[45,81],[46,48],[46,81],[46,82],[46,83],[47,57],[48,57],[48,82],[49,74],[49,75],[50,41],[50,64],[57,83],[58,72],[58,81],[59,60],[59,79],[59,80],[59,83],[61,59],[61,71],[61,81],[62,59],[62,60],[62,61],[63,59],[63,61],[64,41],[64,67],[66,65],[67,72],[68,72],[70,41],[71,72],[73,70],[73,74],[73,75],[73,78],[75,67],[75,70],[75,71],[75,74],[75,77],[75,81],[76,57],[76,71],[76,74],[76,75],[76,77],[76,81],[76,83],[78,72],[79,83],[81,83],[85,71],[85,75],[85,76],[85,84],[85,86],[86,35],[86,36],[86,56],[86,68],[86,71],[86,75],[86,84],[87,71],[87,75],[87,76],[87,84],[87,86],[88,71],[88,75],[88,76],[88,84],[88,86],[90,59],[90,79],[91,60],[92,65],[93,65],[93,66],[93,68],[94,67],[95,68],[96,72],[98,78],[100,74],[100,97],[101,75],[101,76],[101,97],[101,99],[102,35],[102,36],[102,81],[102,97],[102,99],[103,77],[104,79],[105,79],[106,80],[107,79],[108,79],[109,81],[110,81],[110,82],[111,83]]}</script>
+<script>
+{
+const $ = i => document.getElementById(i), D = JSON.parse($('data').textContent);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const num = (n, one) => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`;
+const F = D.files.map(([path, lines, kind, ext], id) => ({id, path, lines, kind, ext, name: path.split('/').pop(), dir: path.split('/').slice(0, -1).join('/')}));
+const total = F.length;
+let shown = [], out = [], inn = [], tree, dirs, box, open = '', sel = null, impact = false;
+
+/* Files under a folder path ('' is everything) */
+const under = d => d ? shown.filter(f => f.path.startsWith(d + '/')) : shown;
+
+function filter() {
+  shown = F.filter(f => f.kind === 0 || f.kind === 2 && $('tests').checked || f.kind === 1 && $('docs').checked);
+  const ok = new Set(shown.map(f => f.id));
+  out = F.map(() => []); inn = F.map(() => []);
+  for (const [a, b] of D.links) if (ok.has(a) && ok.has(b)) { out[a].push(b); inn[b].push(a); }
+  dirs = new Map(); tree = {path: '', name: D.name, kids: new Map(), files: [], w: 0}; dirs.set('', tree);
+  for (const f of shown) {
+    let n = tree, p = '';
+    f.w = Math.pow(Math.max(f.lines, 12), .75); n.w += f.w;
+    for (const part of f.dir ? f.dir.split('/') : []) {
+      p = p ? p + '/' + part : part;
+      if (!n.kids.has(p)) { const d = {path: p, name: part, kids: new Map(), files: [], w: 0}; n.kids.set(p, d); dirs.set(p, d); }
+      n = n.kids.get(p); n.w += f.w;
+    }
+    n.files.push(f);
+  }
+  while (open && !dirs.has(open)) open = open.split('/').slice(0, -1).join('/');
+  if (sel && (sel.file ? !ok.has(sel.file.id) : !dirs.has(sel.dir))) sel = null;
+  $('sum').textContent = `${num(shown.length, 'file')}, ${num(shown.reduce((s, f) => s + f.lines, 0), 'line')}, ${num(out.reduce((s, l) => s + l.length, 0), 'import link')}`
+    + (shown.length < total ? `. ${total - shown.length} more hidden.` : '');
+}
+
+/* A folder that holds only one folder is drawn as one box: apps/web/src */
+function squash(d) { let name = d.name; while (!d.files.length && d.kids.size === 1) { d = [...d.kids.values()][0]; name += '/' + d.name; } return {d, name}; }
+
+/* Squarified treemap */
+function pack(items, x, y, w, h, put) {
+  items = items.filter(i => i.w > 0).sort((a, b) => b.w - a.w);
+  let sum = items.reduce((s, i) => s + i.w, 0), k = w * h / sum, at = 0;
+  while (at < items.length && w > 0 && h > 0) {
+    const side = Math.min(w, h); let row = [], s = 0, worst = Infinity;
+    while (at + row.length < items.length) {
+      const a = items[at + row.length].w * k, t = s + a, big = Math.max(...row.map(i => i.w * k), a);
+      const r = Math.max(side * side * big / (t * t), t * t / (side * side * a));
+      if (r > worst) break;
+      worst = r; s = t; row.push(items[at + row.length]);
+    }
+    const thick = s / side; let p = 0;
+    for (const i of row) { const len = i.w * k / thick; w >= h ? put(i, x, y + p, thick, len) : put(i, x + p, y, len, thick); p += len; }
+    if (w >= h) { x += thick; w -= thick; } else { y += thick; h -= thick; }
+    at += row.length;
+  }
+}
+const fit = (s, w, c = 6.4) => { const n = Math.floor(w / c); return s.length <= n ? s : n < 4 ? '' : s.slice(0, n - 1) + '…'; };
+const shade = n => n > 14 ? 4 : n > 6 ? 3 : n > 2 ? 2 : n ? 1 : 0;
+
+function draw() {
+  const W = $('map').clientWidth, H = $('map').clientHeight; if (!W || !H) return;
+  box = new Map(); let s = '';
+  const file = (f, x, y, w, h) => {
+    box.set(f.id, [x, y, w, h]);
+    s += `<g class="f s${shade(inn[f.id].length)}" data-f="${f.id}"><title>${esc(f.path)}\n${num(f.lines, 'line')}, imported by ${inn[f.id].length}</title><rect x="${x + 1.5}" y="${y + 1.5}" width="${Math.max(1, w - 3)}" height="${Math.max(1, h - 3)}"/>`
+      + (h > 19 ? `<text x="${x + 6}" y="${y + 15}">${esc(fit(f.name, w - 10))}</text>` : '') + '</g>';
+  };
+  const inside = (d, x, y, w, h) => pack([...[...d.kids.values()].map(k => ({w: k.w, d: k})), ...d.files.map(f => ({w: f.w, f}))], x, y, w, h,
+    (i, ...r) => i.f ? file(i.f, ...r) : folder(i.d, ...r));
+  const folder = (d0, x, y, w, h) => {
+    const {d, name} = squash(d0), head = w > 34 && h > 40 ? 20 : 3;
+    box.set('/' + d.path, [x, y, w, h]);
+    s += `<g class="d" data-d="${esc(d.path)}"><title>${esc(d.path)}</title><rect x="${x + 1.5}" y="${y + 1.5}" width="${Math.max(1, w - 3)}" height="${Math.max(1, h - 3)}"/>`
+      + (head > 3 ? `<text x="${x + 7}" y="${y + 16}">${esc(fit(name, w - 12, 7.6))}</text>` : '') + '</g>';
+    inside(d, x + 4, y + head, w - 8, h - head - 4);
+  };
+  inside(squash(dirs.get(open)).d, 0, 0, W, H);
+  $('map').innerHTML = s + '<g id="lines"></g>';
+  const parts = open.split('/').filter(Boolean);
+  $('path').innerHTML = [D.name, ...parts].map((p, i) => i === parts.length ? `<span>${esc(p)}</span>` : `<button data-o="${esc(parts.slice(0, i).join('/'))}">${esc(p)}</button>`).join('/');
+  mark();
+}
+
+const mid = b => [b[0] + b[2] / 2, b[1] + b[3] / 2];
+function curve(a, b, cls, wide, fade = 1) {
+  const [x, y] = mid(a), [u, v] = mid(b), dx = u - x, dy = v - y, len = Math.hypot(dx, dy) || 1, bend = Math.min(60, len * .18);
+  return `<path class="${cls}" stroke-width="${wide}" opacity="${fade}" d="M${x} ${y}Q${(x + u) / 2 - dy / len * bend} ${(y + v) / 2 + dx / len * bend} ${u} ${v}"/><circle cx="${u}" cy="${v}" r="${wide + 2}" class="${cls}" opacity="${fade}" style="fill:currentColor;color:${cls === 'lo' ? 'var(--out)' : cls === 'li' ? 'var(--in)' : 'var(--ink)'}"/>`;
+}
+/* Every file that would feel a change: whatever imports these, and whatever imports those */
+function reach(ids) { const seen = new Set(ids), todo = [...ids]; while (todo.length) for (const b of inn[todo.pop()]) if (!seen.has(b)) { seen.add(b); todo.push(b); } ids.forEach(i => seen.delete(i)); return seen; }
+
+function links() {
+  const mine = new Set(sel.file ? [sel.file.id] : under(sel.dir).map(f => f.id)), o = new Map(), i = new Map();
+  for (const m of mine) {
+    for (const b of out[m]) if (!mine.has(b)) o.set(b, [...(o.get(b) || []), m]);
+    for (const a of inn[m]) if (!mine.has(a)) i.set(a, [...(i.get(a) || []), m]);
+  }
+  return {mine, o, i};
+}
+
+function mark() {
+  const map = $('map'); let s = '';
+  map.classList.toggle('pick', !!sel);
+  map.querySelectorAll('.on,.me,.o,.i').forEach(e => e.classList.remove('on', 'me', 'o', 'i'));
+  if (sel) {
+    const {mine, o, i} = links(), far = impact ? reach([...mine]) : new Set(), many = o.size + i.size;
+    const fade = many > 60 ? .35 : many > 20 ? .6 : .9, wide = many > 40 ? 1.25 : 2;
+    map.querySelectorAll('.f').forEach(e => { const id = +e.dataset.f;
+      if (mine.has(id)) e.classList.add('on', ...(sel.file ? ['me'] : []));
+      else if (impact ? far.has(id) : i.has(id)) e.classList.add('on', 'i');
+      else if (!impact && o.has(id)) e.classList.add('on', 'o'); });
+    if (!sel.file) map.querySelectorAll('.d').forEach(e => e.dataset.d === sel.dir && e.classList.add('me'));
+    if (!impact) {
+      for (const [b, from] of o) for (const a of from) if (box.has(a) && box.has(b)) s += curve(box.get(a), box.get(b), 'lo', wide, fade);
+      for (const [a, to] of i) for (const b of to) if (box.has(a) && box.has(b)) s += curve(box.get(a), box.get(b), 'li', wide, fade);
+    }
+  } else {
+    /* Nothing selected: the busiest links between the folders on show */
+    const sum = new Map(), group = f => box.has('/' + f.dir) ? '/' + f.dir : null;
+    shown.forEach(f => { const a = group(f); if (a) out[f.id].forEach(t => { const b = group(F[t]); if (b && a !== b) { const k = a + '\n' + b; sum.set(k, (sum.get(k) || 0) + 1); } }); });
+    [...sum].sort((a, b) => b[1] - a[1]).slice(0, 12).forEach(([k, n]) => { const [a, b] = k.split('\n'); s += curve(box.get(a), box.get(b), 'la', Math.min(9, 1.5 + Math.sqrt(n) / 2)); });
+  }
+  $('lines').innerHTML = s;
+  side();
+}
+
+const row = (f, end = '') => `<li><button class="row" data-g="${f.id}"><span><b>${esc(f.name)}</b><small>${esc(f.dir)}</small></span><em class="mid">${end}</em></button></li>`;
+const list = (title, cls, rows) => rows.length ? `<h3 class="${cls}">${title}</h3><ul>${rows.slice(0, 150).join('')}</ul>${rows.length > 150 ? `<p class="mid">And ${rows.length - 150} more.</p>` : ''}` : '';
+
+/* Groups of files that import each other in a circle (Tarjan, without recursion) */
+function loops() {
+  const idx = new Map(), low = new Map(), on = new Set(), st = [], found = [];
+  for (const {id: root} of shown) { if (idx.has(root)) continue;
+    const work = [[root, 0]];
+    while (work.length) { const top = work[work.length - 1], [v] = top;
+      if (!top[1]) { idx.set(v, idx.size); low.set(v, idx.get(v)); st.push(v); on.add(v); }
+      const w = out[v][top[1]++];
+      if (w !== undefined) { if (!idx.has(w)) work.push([w, 0]); else if (on.has(w)) low.set(v, Math.min(low.get(v), idx.get(w))); continue; }
+      work.pop();
+      if (work.length) { const p = work[work.length - 1][0]; low.set(p, Math.min(low.get(p), low.get(v))); }
+      if (low.get(v) === idx.get(v)) { const g = []; let w; do { w = st.pop(); on.delete(w); g.push(w); } while (w !== v); if (g.length > 1) found.push(g); }
+    } }
+  return found.sort((a, b) => b.length - a.length);
+}
+
+function side() {
+  if (!sel) {
+    const here = under(open), by = (key, n) => [...here].sort((a, b) => key(b) - key(a)).filter(f => key(f)).slice(0, n), rings = loops();
+    $('side').innerHTML = `<h2>Start here</h2><p class="mid">Select a file or folder to see what it connects to. The dark lines join the folders that import each other most, with a dot at the imported end.</p>
+      <div class="key"><i style="background:var(--f0)"></i><i style="background:var(--f1)"></i><i style="background:var(--f2)"></i><i style="background:var(--f3)"></i><i style="background:var(--f4)"></i></div><p class="mid">Darker blocks are imported by more files. Bigger blocks have more lines.</p>`
+      + list('Most imported', '', by(f => inn[f.id].length, 8).map(f => row(f, num(inn[f.id].length, 'file'))))
+      + list('Longest', '', by(f => f.lines, 5).map(f => row(f, num(f.lines, 'line'))))
+      + (rings.length ? list(`Import loops (${rings.length})`, '', rings.slice(0, 8).map(g => row(F[g[0]], `${g.length} files`))) : '<h3>Import loops</h3><p class="mid">None found.</p>');
+    return;
+  }
+  const {mine, o, i} = links(), f = sel.file, n = reach([...mine]).size;
+  const rows = m => [...m].sort((a, b) => b[1].length - a[1].length || F[a[0]].path.localeCompare(F[b[0]].path)).map(([id, l]) => row(F[id], f ? '' : num(l.length, 'link')));
+  const ext = [...new Set([...mine].flatMap(m => F[m].ext))].sort();
+  const unseen = [...o.keys(), ...i.keys()].filter(id => !box.has(id)).length;
+  $('side').innerHTML = `<h2>${esc(f ? f.name : sel.dir)}</h2><p class="mid">${f ? esc(f.dir) + '<br>' : num(mine.size, 'file') + ', '}${num([...mine].reduce((s, m) => s + F[m].lines, 0), 'line')}</p>
+    <p style="margin-top:10px">${n ? `A change here could affect <strong>${num(n, 'other file')}</strong>.` : 'No other file on the map depends on this.'}</p>
+    <div class="act">${f || sel.dir === open ? '' : '<button data-open>Open folder</button>'}${n ? `<button data-impact aria-pressed="${impact}">Show affected</button>` : ''}<button data-clear>Clear</button></div>`
+    + (unseen && open ? `<p class="mid" style="margin-top:10px">${num(unseen, 'linked file')} outside the open folder, listed below but not drawn.</p>` : '')
+    + list(`Imports ${num(o.size, 'file')}`, 'o-h', rows(o)) + list(`Imported by ${num(i.size, 'file')}`, 'i-h', rows(i))
+    + (ext.length ? `<h3>Outside packages</h3><p class="mid" style="overflow-wrap:anywhere">${ext.map(esc).join(', ')}</p>` : '');
+  $('side').scrollTop = 0;
+}
+
+const pick = s => { sel = s; impact = false; mark(); };
+const go = d => { open = d; sel = null; impact = false; draw(); };
+function show(id) { const f = F[id]; if (open && !f.path.startsWith(open + '/')) { open = ''; sel = {file: f}; impact = false; draw(); } else pick({file: f}); }
+
+$('map').addEventListener('click', e => { const g = e.target.closest('g[data-f],g[data-d]'); if (!g) return pick(null);
+  if (g.dataset.f) pick(sel?.file?.id === +g.dataset.f ? null : {file: F[g.dataset.f]});
+  else pick(sel && sel.dir === g.dataset.d ? null : {dir: g.dataset.d}); });
+$('map').addEventListener('dblclick', e => { const g = e.target.closest('g[data-d]'); if (g) go(g.dataset.d); });
+$('path').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.o); });
+$('side').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.g) show(+b.dataset.g); else if ('open' in b.dataset) go(sel.dir); else if ('impact' in b.dataset) { impact = !impact; mark(); $('side').querySelector('[data-impact]').focus(); } else pick(null); });
+for (const id of ['tests', 'docs']) $(id).addEventListener('change', () => { filter(); draw(); });
+
+const find = () => { const q = $('q').value.trim().toLowerCase();
+  $('hits').innerHTML = !q ? '' : shown.filter(f => f.path.toLowerCase().includes(q)).sort((a, b) => b.name.toLowerCase().includes(q) - a.name.toLowerCase().includes(q) || a.path.length - b.path.length).slice(0, 12)
+    .map(f => `<button class="row" data-g="${f.id}"><span><b>${esc(f.name)}</b><small>${esc(f.dir)}</small></span></button>`).join('') || '<p class="mid" style="padding:10px 12px">No match among the files on show.</p>'; };
+$('q').addEventListener('input', find); $('q').addEventListener('focus', find);
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') $('hits').querySelector('button')?.click(); });
+$('hits').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { show(+b.dataset.g); $('hits').innerHTML = ''; $('q').value = ''; } });
+document.addEventListener('click', e => { if (!e.target.closest('.find')) $('hits').innerHTML = ''; });
+document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); } else if (e.key === 'Escape') { $('hits').innerHTML = ''; pick(null); } });
+
+$('name').textContent = D.name;
+if (!F.some(f => f.kind === 0)) $('docs').checked = $('tests').checked = true;
+filter();
+const ro = new ResizeObserver(draw); ro.observe($('map'));
+}
+</script>
+</body>
+</html>
