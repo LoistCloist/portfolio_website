@@ -98,7 +98,7 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 .bk li{margin:8px 0}
 .bk .btn{border:0}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:0 0 14px}
-.go a,#code a{font:600 1rem/44px var(--sans)}
+.go a,#code a{font:600 1rem/44px var(--sans)}.go .try{padding:0 16px;border:1px solid var(--ink);text-decoration:none}.go .try:hover{background:var(--ink);color:var(--bg)}
 .open,.walk button{min-height:44px;padding:0 20px;border:1px solid var(--ink);font:600 1rem var(--sans)}
 .open:hover,.bk:hover .open,.walk button:hover:enabled{background:var(--ink);color:var(--bg)}
 .bk{cursor:pointer}
@@ -303,7 +303,7 @@ const projects = [
    text:'Research on how people judge self-driving-car dilemmas, from the rules that label each scenario to the website that runs the study.',
    points:['Proved 8 properties of the labeling rules with a solver, and found counterexamples in the previous version.','Generated and audited a dataset of 3,072 scenarios.','Built the study website: 50 dilemmas, anonymized sign-in, random order, and save and resume.'],
    stack:'Python, Z3, R, Next.js, TypeScript, PostgreSQL'},
-  {title:'Code Map', kind:'Developer tool', year:'2026', art:'map', role:'Personal project', code:[['Code on GitHub','https://github.com/LoistCloist/portfolio_website/tree/main/codemap']],
+  {title:'Code Map', demo:['Try the live map','maps/bug-bounty-marketplace.html'], kind:'Developer tool', year:'2026', art:'map', role:'Personal project', code:[['Code on GitHub','https://github.com/LoistCloist/portfolio_website/tree/main/codemap']],
    text:'A command-line tool that turns any codebase into an interactive map, with plain-English explanations of what each part does.',
    points:['Groups files by their job and follows the links between them across a dozen languages.','Has Claude explain every file, then write a guided tour and step-by-step walkthroughs.','Shows everything a change could reach, including changes not saved to Git yet.','Runs from one Python file with nothing to install, and saves the map as a single web page.'],
    stack:'Python, JavaScript, Canvas, Claude'},
@@ -506,7 +506,7 @@ $('books').innerHTML = projects.map((p,i)=>`<button data-i="${i}" aria-haspopup=
 let shownBook = null;
 const fillBook = b => {
   const p = projects[b.dataset.i];
-  $('dlg').innerHTML = `<div class="bk">${cover(p)}<div><h2 id="dt">${p.title}</h2><span class="ui">${meta(p)}. ${p.role}.</span><p>${p.text}</p><ul>${p.points.map(t=>`<li>${t}</li>`).join('')}</ul><p class="ui">Built with ${p.stack}</p><div class="go"><button class="open">See how it works</button>${p.code.map(([t,u])=>`<a href="${u}">${t}</a>`).join('')}</div><button class="btn" id="close">Close book</button></div></div>`;
+  $('dlg').innerHTML = `<div class="bk">${cover(p)}<div><h2 id="dt">${p.title}</h2><span class="ui">${meta(p)}. ${p.role}.</span><p>${p.text}</p><ul>${p.points.map(t=>`<li>${t}</li>`).join('')}</ul><p class="ui">Built with ${p.stack}</p><div class="go"><button class="open">See how it works</button>${p.demo ? `<a class="try" href="${p.demo[1]}">${p.demo[0]}</a>` : ''}${p.code.map(([t,u])=>`<a href="${u}">${t}</a>`).join('')}</div><button class="btn" id="close">Close book</button></div></div>`;
   $('dlg').scrollTop = 0; shownBook = p;
 };
 /* Mouse: hover opens the box beside the cover. Touch and keyboard: selecting a cover opens it centred. */
@@ -547,7 +547,7 @@ $('dlg').addEventListener('click', e => {
   if (peeked) unpeek(); else $('dlg').close();
   flow = flows[p.art]; step = 0;
   $('vt').textContent = `How ${p.title} works`;
-  $('code').innerHTML = p.code.map(([t,u])=>`<a href="${u}">${t}</a>`).join('');
+  $('code').innerHTML = [...(p.demo ? [p.demo] : []), ...p.code].map(([t,u])=>`<a href="${u}">${t}</a>`).join('');
   $('steps').innerHTML = flow.steps.map(([,,h],i)=>`<li><button data-s="${i}" aria-label="Step ${i+1}: ${h}"><b>${i+1}</b><span>${h}</span></button></li>`).join('');
   $('viewer').showModal(); $('viewer').scrollTop = 0; goStep(0); play(!still.matches);
 });
