@@ -107,20 +107,46 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 .vbar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;padding:4px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--ink)}
 #code{display:flex;flex-wrap:wrap;gap:0 24px}
 #shut{min-height:44px;padding:0;font:600 1rem var(--sans);text-decoration:underline;text-underline-offset:.2em}
-.vin{max-width:1180px;margin:auto;padding:32px max(5vw,16px) 48px;display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px clamp(24px,4vw,56px);align-items:start}
-.vin h2{grid-column:1/-1}
-figure{margin:0;position:sticky;top:76px}
-#flow{display:block;width:100%}
+.vin{max-width:1180px;margin:auto;padding:20px max(5vw,16px) 40px}
+.vin h2{margin-bottom:8px}
+#viewer svg{border:0}
+#flow{width:100%}
 #flow text{font-family:var(--serif);text-anchor:middle;fill:var(--ink)}
 .way path{fill:none;stroke:var(--mid);stroke-width:1.5}.way circle{fill:var(--bg);stroke:var(--mid)}
-.now path{fill:none;stroke:var(--ink);stroke-width:4}.now circle{fill:var(--ink)}#flow .now text,#flow .to text{fill:var(--bg)}
-.part rect{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}.from rect{stroke-width:4}.to rect{fill:var(--ink)}
-.walk{display:flex;gap:12px;margin-top:20px}.walk button:disabled{color:var(--mid);border-color:var(--line);cursor:default}
-#steps{list-style:none}
-#steps button{display:flex;gap:14px;width:100%;padding:12px;text-align:left;border-top:1px solid var(--line);line-height:1.45}
-#steps b{flex:none;width:26px;height:26px;border:1px solid var(--ink);border-radius:50%;text-align:center;font:600 .875rem/24px var(--sans)}
-#steps strong{display:block}
-#steps [aria-current]{background:var(--mark)}#steps [aria-current] b{background:var(--ink);color:var(--bg)}
+.now>path{fill:none;stroke:var(--ink);stroke-width:4;stroke-dasharray:9 7;animation:march .6s linear infinite}.now circle{fill:var(--ink)}#flow .now text,#flow .to text{fill:var(--bg)}
+.note rect{fill:var(--bg);stroke:var(--ink);stroke-width:2}.note path{fill:none;stroke:var(--ink);stroke-width:2}
+.part>rect{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}.from>rect{stroke-width:4}.to>rect{fill:var(--ink)}
+/* Pictures are always black ink on white paper, on either page colour */
+.art .k,#scene .k{fill:#111;stroke:#111;stroke-width:2}.art .p,#scene .p{fill:#fff;stroke:#111;stroke-width:3}.art .l,#scene .l{fill:none;stroke:#111;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.art .w,#scene .w{fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.art .g{fill:none;stroke:#888;stroke-width:4}
+.to .art .k{stroke:#fff}.to .art{filter:drop-shadow(0 0 1px #fff)}
+:root[data-page=black] .part:not(.to) .art{filter:invert(1)}:root[data-page=black] .to .art{filter:none}
+:root:not([data-page=black]) .to .art{filter:invert(1)}
+.walk{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:4px 0 20px}
+.walk>button{padding:0 16px}#play{min-width:84px}
+.walk>button:disabled{color:var(--mid);border-color:var(--line);cursor:default}
+#steps{display:flex;flex-wrap:wrap;gap:0 4px;list-style:none;margin-left:auto}
+#steps button{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 6px;border:0;font:.9375rem var(--sans)}#steps span{display:none}#steps [aria-current] span{display:inline}#steps button:hover{background:var(--mark);color:var(--ink)}
+#steps b{flex:none;width:26px;height:26px;border:1px solid var(--ink);border-radius:50%;font:600 .875rem/24px var(--sans);text-align:center}
+#steps [aria-current]{font-weight:600;text-decoration:underline;text-underline-offset:.3em}#steps [aria-current] b{background:var(--ink);color:var(--bg)}
+.close{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px clamp(24px,4vw,56px);align-items:start;border-top:1px solid var(--ink);padding-top:24px}
+figure{margin:0}figcaption{margin-top:8px}
+#scene{display:block;width:100%;height:auto;background:#fff;outline:1px solid var(--ink)}
+#say h3{font-size:1.6rem;margin-bottom:10px}#say p{font-size:1.125rem}#say ul{margin:12px 0 0;padding-left:1.2em}#say li{margin:8px 0}
+#scene text{font:15px var(--serif);fill:#111}#scene text[font-weight]{font-weight:600}#scene .inv{fill:#fff}#scene .mid{text-anchor:middle}#scene .end{text-anchor:end}#scene .sm{font-size:13px}#scene .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;white-space:pre}
+#scene .thin{stroke-width:1.5}#scene .g2{fill:#aaa;stroke:#111;stroke-width:2}#scene .track{fill:#e4e4e4}#scene .flip{fill:#fff;animation:flip .01s var(--d) backwards}
+/* Every animation runs from something towards the finished picture, so no motion still shows it whole */
+.in,.mark{animation:show .5s var(--d) backwards}.type{animation:type .6s var(--d) steps(12) backwards}.pop{animation:pop .4s var(--d) backwards;transform-box:fill-box;transform-origin:center}
+.stamp{animation:stamp .35s var(--d) backwards;transform-box:fill-box;transform-origin:center}.grow{animation:grow .8s var(--d) backwards;transform-box:fill-box;transform-origin:left}
+.draw{stroke-dasharray:1;animation:draw 1.2s var(--d,.2s) backwards}.press{animation:press .5s var(--d) 2;transform-box:fill-box;transform-origin:center}
+.drop{animation:drop 1.1s var(--d) both;}.spin{animation:spin 1s 1.4s;transform-box:fill-box;transform-origin:center}
+.scan{animation:scan 1.6s both}.sweep{animation:sweep 5s linear infinite}.beat{animation:beat 1.1s var(--d) ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.shake{animation:shake .5s linear infinite;transform-box:fill-box;transform-origin:center}.wavelet,.hop{animation:wink 1.3s var(--d) infinite}.blink{animation:wink 1s steps(2) infinite}
+.drive{animation:drive 2.6s ease-out backwards}.stroll{animation:walk 3.4s var(--d,0s) ease-in-out infinite alternate}
+@keyframes march{to{stroke-dashoffset:-16}}@keyframes show{from{opacity:0}}@keyframes flip{from{fill:#111}}@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes stamp{from{opacity:0;transform:scale(2)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes press{50%{transform:scale(.94)}}@keyframes drop{60%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:1}from{transform:translateY(-70px);opacity:0}}@keyframes spin{to{transform:rotate(180deg)}}
+@keyframes scan{to{transform:translateY(170px);opacity:0}}@keyframes sweep{to{transform:translateX(414px)}}@keyframes beat{from{transform:scaleY(.45)}}@keyframes shake{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes wink{50%{opacity:.15}}@keyframes drive{from{transform:translateX(-140px)}}@keyframes walk{to{transform:translateY(34px)}}
 /* The same box beside a cover while the mouse is over it */
 dialog.peek{position:fixed;inset:auto;margin:0;z-index:6;max-height:calc(100dvh - 124px);overflow:auto;overscroll-behavior:contain}
 .peek .bk{grid-template-columns:120px minmax(0,1fr);gap:20px;padding:20px}
@@ -136,7 +162,7 @@ dialog.peek{position:fixed;inset:auto;margin:0;z-index:6;max-height:calc(100dvh 
 
 @media(max-width:1100px){.books{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:820px){
- .vin{grid-template-columns:minmax(0,1fr)}figure{position:static}
+ .close{grid-template-columns:minmax(0,1fr)}#steps{margin-left:0}
  .cover{grid-template-columns:minmax(0,1fr);min-height:0}
  .pic{order:-1;height:44svh}
  .cover>div{padding:32px max(5vw,16px) 40px}
@@ -155,7 +181,7 @@ dialog.peek{position:fixed;inset:auto;margin:0;z-index:6;max-height:calc(100dvh 
  .bk{grid-template-columns:minmax(0,1fr);padding:20px}
  .bk svg{max-width:150px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash::after{display:none}}
+@media(prefers-reduced-motion:reduce){#viewer *{animation:none!important}.mover{display:none}html{scroll-behavior:auto}.flash::after{display:none}}
 @media print{header,.bar{display:none}}
 </style>
 </head>
@@ -249,9 +275,12 @@ dialog.peek{position:fixed;inset:auto;margin:0;z-index:6;max-height:calc(100dvh 
   <div class="vbar"><button id="shut">Back to the library</button><nav id="code" aria-label="Code"></nav></div>
   <div class="vin">
     <h2 id="vt"></h2>
-    <figure><svg id="flow" role="img" aria-label="Diagram of the parts of the app, joined by numbered arrows. The numbered list describes each step."></svg>
-      <div class="walk"><button id="back">Back</button><button id="next">Next step</button></div></figure>
-    <ol id="steps"></ol>
+    <svg id="flow" role="img" aria-label="Diagram of the parts of the app, joined by numbered arrows. Each step is described below."></svg>
+    <div class="walk"><button id="play">Pause</button><button id="back">Back</button><button id="next">Next</button><ol id="steps" aria-label="Steps"></ol></div>
+    <div class="close">
+      <figure><svg id="scene" viewBox="0 0 480 250" aria-hidden="true"></svg><figcaption class="ui">Names and sample values in the pictures are made up.</figcaption></figure>
+      <div id="say"></div>
+    </div>
   </div>
 </dialog>
 
@@ -300,27 +329,157 @@ const projects = [
    stack:'Node.js, Discord.js, PM2, AWS'}
 ];
 
+/* ---------- Pictures: the small icons in the diagrams (64 by 64) ---------- */
+const ico = {
+  phone:'<rect x="8" y="26" width="48" height="30" rx="4" class="k"/><path d="M6 20q26-16 52 0v8H44v-6q-12-5-24 0v6H6z" class="k"/><circle cx="32" cy="41" r="9" class="p"/><circle cx="32" cy="41" r="3" class="k"/>',
+  split:'<path d="M6 32h18M24 32L46 12M24 32h22M24 32l22 20" class="l"/><circle cx="24" cy="32" r="7" class="k"/><circle cx="50" cy="11" r="6" class="p"/><circle cx="52" cy="32" r="6" class="p"/><circle cx="50" cy="53" r="6" class="p"/>',
+  server:'<rect x="10" y="6" width="44" height="15" class="k"/><rect x="10" y="25" width="44" height="15" class="p"/><rect x="10" y="44" width="44" height="15" class="k"/><path d="M28 13.5h20M28 51.5h20" class="w"/><path d="M28 32.5h20" class="l"/><circle cx="18" cy="13.5" r="3" fill="#fff"/><circle cx="18" cy="32.5" r="3" class="k"/><circle cx="18" cy="51.5" r="3" fill="#fff"/>',
+  search:'<circle cx="27" cy="27" r="17" class="p"/><path d="M40 40l17 17" class="l" stroke-width="8"/><path d="M19 23h16M19 31h11" class="l"/>',
+  db:'<path d="M10 14v36c0 11 44 11 44 0V14" class="p"/><path d="M10 26c0 11 44 11 44 0M10 38c0 11 44 11 44 0" class="l"/><ellipse cx="32" cy="14" rx="22" ry="8" class="k"/>',
+  chart:'<rect x="5" y="8" width="54" height="42" class="p"/><path d="M12 42l11-12 9 6 9-20 11 14" class="l"/><path d="M22 58h20" class="l"/>',
+  person:'<circle cx="32" cy="19" r="13" class="k"/><path d="M8 60c0-34 48-34 48 0z" class="k"/>',
+  people:'<circle cx="19" cy="24" r="9" class="p"/><circle cx="45" cy="24" r="9" class="p"/><path d="M4 56c0-26 30-26 30 0zM30 56c0-26 30-26 30 0z" class="p"/><circle cx="32" cy="20" r="10" class="k"/><path d="M14 60c0-32 36-32 36 0z" class="k"/>',
+  web:'<rect x="4" y="9" width="56" height="46" class="p"/><rect x="4" y="9" width="56" height="12" class="k"/><path d="M12 31h24M12 39h32M12 47h18" class="l"/>',
+  lens:'<path d="M8 6h32l12 12v40H8z" class="p"/><path d="M16 20h16M16 29h12" class="l"/><circle cx="38" cy="38" r="11" class="p"/><path d="M46 46l11 11" class="l" stroke-width="6"/>',
+  vault:'<rect x="6" y="8" width="52" height="46" class="k"/><path d="M14 54v6M50 54v6" class="l"/><circle cx="32" cy="31" r="14" fill="#fff"/><path d="M32 20v22M21 31h22" stroke="#111" stroke-width="3"/>',
+  box:'<path d="M32 5l26 13v28L32 59 6 46V18z" class="p"/><path d="M6 18l26 13 26-13M32 31v28" class="l"/>',
+  car:'<path d="M4 44V32l10-3 8-13h22l9 13 7 4v11z" class="k"/><path d="M20 28l6-8h7v8zM37 28v-8h6l5 8z" fill="#fff"/><circle cx="18" cy="46" r="7" class="p"/><circle cx="47" cy="46" r="7" class="p"/>',
+  build:'<rect x="6" y="6" width="22" height="22" class="k"/><rect x="36" y="6" width="22" height="22" class="p"/><rect x="6" y="36" width="22" height="22" class="p"/><path d="M47 34v26M34 47h26" class="l" stroke-width="5"/>',
+  tag:'<path d="M6 8h26l26 27-23 23L6 33z" class="k"/><circle cx="19" cy="20" r="5" fill="#fff"/>',
+  tick:'<circle cx="32" cy="32" r="26" class="k"/><path d="M19 33l9 10 17-21" class="w" stroke-width="5"/>',
+  folder:'<path d="M4 12h20l6 7h30v35H4z" class="k"/><path d="M13 31h38M13 41h26" class="w"/>',
+  tree:'<rect x="5" y="7" width="26" height="50" class="k"/><rect x="35" y="7" width="24" height="22" class="p"/><rect x="35" y="33" width="24" height="24" class="p"/><path d="M18 24Q36 8 47 18M18 24Q30 48 47 45" class="g"/>',
+  link:'<circle cx="14" cy="32" r="9" class="k"/><circle cx="50" cy="14" r="8" class="p"/><circle cx="50" cy="50" r="8" class="p"/><path d="M22 28l20-10M22 36l20 10" class="l"/>',
+  cert:'<rect x="5" y="8" width="54" height="38" class="p"/><path d="M14 19h28M14 28h18" class="l"/><path d="M39 40v20l7-5 7 5V40z" class="k"/><circle cx="46" cy="35" r="10" class="k"/>',
+  funnel:'<path d="M4 8h56L39 34v24l-14-8V34z" class="k"/>',
+  camera:'<path d="M4 18h14l5-8h18l5 8h14v36H4z" class="k"/><circle cx="32" cy="35" r="12" fill="#fff"/><circle cx="32" cy="35" r="6" fill="#111"/>',
+  mobile:'<rect x="16" y="3" width="32" height="58" rx="5" class="k"/><rect x="20" y="10" width="24" height="40" fill="#fff"/><path d="M24 19h16M24 27h11M24 35h16" stroke="#111" stroke-width="3"/>',
+  cloud:'<path d="M17 52a13 13 0 0 1-1-26 17 17 0 0 1 32-3 14 14 0 0 1 1 29z" class="k"/><path d="M25 32l-6 6 6 6M39 32l6 6-6 6" class="w"/>',
+  shield:'<path d="M32 4l24 9c0 24-8 38-24 47C16 51 8 37 8 13z" class="k"/><path d="M21 31l8 9 15-18" class="w" stroke-width="5"/>',
+  cal:'<rect x="6" y="11" width="52" height="47" class="p"/><rect x="6" y="11" width="52" height="13" class="k"/><path d="M19 5v10M45 5v10" class="l"/><path d="M15 34h8M28 34h8M41 34h8M15 46h8" class="l"/><rect x="27" y="41" width="11" height="10" class="k"/>',
+  ear:'<path d="M6 32h5M16 22v20M24 12v40M32 20v24M40 8v48M48 22v20M56 28v8" class="l" stroke-width="5"/>',
+  score:'<rect x="6" y="36" width="12" height="22" class="p"/><rect x="26" y="20" width="12" height="38" class="k"/><rect x="46" y="6" width="12" height="52" class="k"/>',
+  paper:'<path d="M10 4h31l13 13v43H10z" class="p"/><path d="M41 4v13h13M19 28h26M19 37h26M19 46h16" class="l"/>',
+  diary:'<path d="M10 5h42v54H10z" class="p"/><path d="M10 5h8v54h-8z" class="k"/><path d="M24 19q4-9 6 0t6 0 6 0 5 0M24 33q4-9 6 0t6 0 6 0 5 0M24 47q4-9 6 0t6 0" class="l" stroke-width="2.5"/>',
+  cut:'<path d="M6 16h52M6 32h52M6 48h52" class="l" stroke-dasharray="6 5"/><path d="M14 20q5-10 8 6t8 0 8 0 8 0" class="l"/><path d="M14 37q5-10 8 6t8 0 8 0" class="l"/>',
+  brain:'<circle cx="12" cy="16" r="7" class="k"/><circle cx="12" cy="48" r="7" class="k"/><circle cx="34" cy="10" r="6" class="p"/><circle cx="34" cy="32" r="6" class="p"/><circle cx="34" cy="54" r="6" class="p"/><circle cx="55" cy="32" r="7" class="k"/><path d="M18 14l10-3M18 19l11 10M18 45l11-10M18 50l10 3M39 13l11 14M40 32h8M39 51l11-14" class="l" stroke-width="2"/>',
+  mood:'<circle cx="32" cy="32" r="26" class="p"/><circle cx="23" cy="26" r="4" class="k"/><circle cx="41" cy="26" r="4" class="k"/><path d="M19 38q13 14 26 0" class="l"/>',
+  chat:'<path d="M5 8h54v36H29L16 57V44H5z" class="k"/><path d="M15 21h34M15 31h22" class="w"/>',
+  bot:'<path d="M32 4v10" class="l"/><circle cx="32" cy="5" r="4" class="k"/><rect x="9" y="14" width="46" height="36" rx="7" class="k"/><circle cx="23" cy="30" r="6" fill="#fff"/><circle cx="41" cy="30" r="6" fill="#fff"/><path d="M23 42h18" class="w"/><path d="M20 50v9M44 50v9" class="l"/>',
+  sliders:'<path d="M6 16h52M6 32h52M6 48h52" class="l"/><circle cx="20" cy="16" r="7" class="k"/><circle cx="42" cy="32" r="7" class="k"/><circle cx="27" cy="48" r="7" class="k"/>'
+};
+
+/* ---------- Pictures: the animated close-ups (480 by 250). Everything rests in its finished state. ---------- */
+const tx = (x,y,t,o='') => `<text x="${x}" y="${y}" ${o}>${String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`;
+const bx = (x,y,w,h,c='p',o='') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${c}" ${o}/>`;
+const an = (cls,d,inner) => `<g class="${cls}" style="--d:${d}s">${inner}</g>`;
+const at = (x,y,z,name) => `<svg x="${x}" y="${y}" width="${z}" height="${z}" viewBox="0 0 64 64">${ico[name]}</svg>`;
+const win = (title,inner) => bx(40,18,400,214)+bx(40,18,400,30,'k')+tx(54,38,title,'class="inv" font-weight="600"')+inner;
+const scene = {
+  /* A web page: fields fill in, then the button is pressed */
+  form: (title,fields,button) => () => win(title, fields.map(([k,v],i)=>tx(60,74+i*40,k,'class="sm"')+bx(190,56+i*40,230,28)+an('type',.4+i*.7,tx(200,75+i*40,v))).join('')+an('press',.6+fields.length*.7,bx(190,190,230,30,'k')+tx(305,210,button,'class="inv mid" font-weight="600"'))),
+  /* A telephone ringing */
+  ring: (a,b) => () => at(40,70,90,'phone')+tx(85,190,a,'class="mid"')+[0,1,2,3,4].map(i=>an('hop',i*.25,`<circle cx="${165+i*37}" cy="118" r="6" class="k"/>`)).join('')+`<g class="shake">${at(350,70,90,'phone')}</g>`+[0,1,2].map(i=>an('wavelet',i*.3,`<path d="M${342-i*11} ${90-i*9}q-14 28 0 ${56+i*18}M${448+i*11} ${90-i*9}q14 28 0 ${56+i*18}" class="l"/>`)).join('')+tx(395,190,b,'class="mid"'),
+  /* One thing spread over many */
+  fan: (name,label,n,hit,small) => () => at(20,88,70,name)+tx(55,184,label,'class="mid"')+Array.from({length:n},(_,i)=>{const c=n>6?3:2,x=230+(i%c)*(240/c),r=Math.ceil(n/c),y=14+Math.floor(i/c)*(222/r),h=222/r-10;return (i%c?'':`<path d="M96 122Q170 122 ${x-4} ${y+h/2}" class="l thin"/>`)+an('in',.2+i*.12,bx(x,y,240/c-12,h,hit.includes(i)?'k':'p')+tx(x+(240/c-12)/2,y+h/2+5,`${small} ${i+1}`,`class="mid ${hit.includes(i)?'inv':''}" font-size="13"`));}).join('')+hit.map((i,j)=>{const c=n>6?3:2,x=230+(i%c)*(240/c),r=Math.ceil(n/c),y=14+Math.floor(i/c)*(222/r)+(222/r-10)/2;return `<circle r="7" class="k mover"><animateMotion dur="2.4s" begin="${1+j*.8}s" repeatCount="indefinite" path="M96 122Q170 122 226 ${y}H${x-4}"/></circle>`;}).join(''),
+  /* Code with a scanning bar; hot lines get picked out */
+  code: (title,rows,hot,note) => () => win(title, rows.map((t,i)=>an('in',i*.12,(hot.includes(i)?an('mark',1.5+i*.15,bx(50,58+i*21,380,21,'k')):'')+tx(60,73+i*21,t,`class="mono${hot.includes(i)?' flip':''}" style="--d:${1.5+i*.15}s"`))).join('')+`<g class="scan">${bx(42,54,396,4,'k')}</g>`+(note?an('in',2.4,tx(430,223,note,'class="end sm"')):'')),
+  /* Typed lines in a terminal */
+  term: (title,rows) => () => bx(40,18,400,214,'k')+tx(56,42,title,'class="inv sm"')+rows.map((t,i)=>an('type',.4+i*.6,tx(56,76+i*28,t,'class="inv mono" font-size="14"'))).join('')+`<rect x="56" y="${64+rows.length*28}" width="9" height="16" fill="#fff" class="blink"/>`,
+  /* Bars that grow: [label, 0 to 100, value shown] */
+  bars: (rows,line,lineText) => () => {const g=216/rows.length,b=Math.min(30,g-12);return rows.map(([l,v,t],i)=>{const y=14+i*g+(g-b)/2;return tx(132,y+b/2+5,l,'class="end"')+bx(144,y,270,b,'track')+an('grow',.2+i*.25,bx(144,y,Math.max(3,v*2.7),b,line&&v<line?'g2':'k'))+an('in',.8+i*.25,tx(424,y+b/2+5,t,'font-weight="600"'));}).join('')+(line?`<path d="M${144+line*2.7} 8V228" class="l" stroke-dasharray="5 4"/>`+tx(144+line*2.7,243,lineText,'class="sm mid"'):'');},
+  /* A table that fills up */
+  table: (title,heads,rows,hot) => () => {const c=380/heads.length;return win(title, heads.map((h,j)=>tx(56+j*c,70,h,'class="sm"')).join('')+`<path d="M50 78H430" class="l thin"/>`+rows.map((r,i)=>an('in',.3+i*.4,(i===hot?bx(50,84+i*34,380,30,'k'):'')+r.map((t,j)=>tx(56+j*c,104+i*34,t,i===hot?'class="inv"':'')).join(''))).join(''));},
+  /* A line graph */
+  graph: (pts,note,nx,ny,lab) => () => `<path d="M40 14V212H450" class="l"/>`+[60,110,160].map(y=>`<path d="M40 ${y}H450" class="thin l" opacity=".3"/>`).join('')+`<path d="M${pts.map(([x,y])=>`${40+x*4.1} ${212-y*1.9}`).join('L')}" pathLength="1" class="l draw" stroke-width="4"/>`+an('in',1.8,tx(nx,ny,note,'font-weight="600"'))+tx(245,238,lab,'class="sm mid"'),
+  /* A coin dropping into a safe */
+  vault: (sum,note) => () => bx(150,96,180,130,'k')+`<circle cx="240" cy="164" r="42" fill="#fff"/><g class="spin"><path d="M240 128V200M204 164H276" stroke="#111" stroke-width="7"/></g>`+bx(206,88,68,8,'p')+an('drop',.2,`<circle cx="240" cy="48" r="30" class="p" stroke-width="4"/>`+tx(240,53,sum,'class="mid" font-weight="600"'))+an('in',1.8,tx(346,150,note[0])+tx(346,172,note[1]||'')),
+  /* A question with two ways out */
+  fork: (q,a,b) => () => bx(130,12,220,50,'k')+tx(240,43,q,'class="inv mid" font-weight="600"')+`<path d="M190 62C190 100 120 90 120 124" pathLength="1" class="l draw"/><path d="M290 62C290 100 360 90 360 124" pathLength="1" class="l draw"/>`+[[a,20,.7],[b,260,1.3]].map(([[h,...ls],x,d])=>an('in',d,bx(x,126,200,108)+tx(x+100,152,h,'class="mid" font-weight="600" font-size="17"')+ls.map((t,i)=>tx(x+100,178+i*21,t,'class="mid"')).join(''))).join(''),
+  /* Boxes being ticked */
+  ticks: rows => () => {const g=226/rows.length;return rows.map((t,i)=>{const y=12+i*g+g/2;return bx(50,y-15,30,30)+`<path d="M56 ${y}l8 9 14-19" pathLength="1" class="l draw" stroke-width="5" style="--d:${.4+i*.6}s"/>`+tx(100,y+6,t,'font-size="17"');}).join('');},
+  /* Messages arriving */
+  chat: (from,msgs) => () => at(24,20,58,'person')+tx(96,42,from,'font-weight="600"')+msgs.map((ls,i)=>{const y=58+msgs.slice(0,i).reduce((s,l)=>s+l.length*22+30,0);return an('pop',.4+i*1.4,`<path d="M96 ${y}H440V${y+ls.length*22+16}H112L96 ${y+ls.length*22+30}Z" class="${i?'p':'k'}"/>`+ls.map((t,j)=>tx(112,y+25+j*22,t,i?'':'class="inv"')).join(''));}).join(''),
+  /* Sound with a moving playhead */
+  wave: labels => () => Array.from({length:52},(_,i)=>{const h=22+Math.abs(Math.sin(i*.55)*58+Math.sin(i*1.7)*36);return an('beat',(i%9)*.12,bx(32+i*8,104-h/2,4,h,'k'));}).join('')+`<g class="sweep"><path d="M32 18V190" class="l" stroke-width="3"/><circle cx="32" cy="18" r="6" class="k"/></g>`+labels.map((t,i)=>an('in',.5+i*.5,tx(32+(i+.5)*(416/labels.length),226,t,'class="mid" font-weight="600"'))).join(''),
+  /* A car coming up to people crossing */
+  road: () => bx(0,70,480,120,'k')+[0,1,2,3,4,5].map(i=>bx(10+i*82,127,46,6,'','fill="#fff"')).join('')+[0,1,2,3,4,5,6].map(i=>bx(352,74+i*17,52,9,'','fill="#fff"')).join('')+`<g class="drive"><rect x="40" y="136" width="86" height="44" rx="12" fill="#fff"/><path d="M96 142h14v32H96zM54 144h30v28H54z" fill="#111"/></g>`+[0,1,2].map(i=>an('stroll',i*.3,`<g><circle cx="${366+i*13}" cy="${44+i*3}" r="7" class="k"/><path d="M${358+i*13} ${70+i*3}q8-26 16 0z" class="k"/></g>`)).join('')+tx(40,52,'Brake, stay in lane, swerve or speed up?','font-weight="600"')+tx(40,222,'Change one detail, and it becomes a new scenario.'),
+  /* Handwriting: whole page, cut into lines, or read */
+  hand: mode => () => bx(30,12,mode==='page'?420:250,226)+[0,1,2,3,4].map(i=>{const y=46+i*42,n=mode==='page'?17:10,p=`<path d="M46 ${y}${Array.from({length:n-(i===4?4:i%2)},(_,j)=>`c4 -${13+(i*3+j*5)%9} 12 -${10+(i+j*3)%8} 10 0s${5+(i+j)%4} 6 11 0`).join('')}" pathLength="1" class="l draw" style="--d:${mode==='page'?i*.4:0}s"/>`;return p+(mode==='cut'?an('in',.5+i*.35,`<rect x="38" y="${y-26}" width="234" height="38" fill="none" stroke="#111" stroke-width="2.5" stroke-dasharray="7 5"/>`)+[4,11,20,14,5].map((v,j)=>an('grow',.7+i*.35,bx(300,y-24+j*7,v*(6.4-i%3),6,'k'))).join(''):mode==='read'?an('type',.4+i*.55,tx(300,y,['Rain all','morning. Tea','with Mei, then','the library.','Slept well.'][i],'font-size="17"')):'');}).join('')+(mode==='cut'?tx(300,246,'Ink in each row','class="sm"'):''),
+  /* Files as blocks, with links */
+  tree: links => () => [[20,14,150,130,'k','app.ts'],[178,14,130,76,'p','api.ts'],[316,14,144,76,'g2','money.ts'],[178,98,92,46,'p','db.ts'],[278,98,182,46,'p','routes.ts'],[20,152,100,84,'p','ui.ts'],[128,152,168,84,'g2','store.ts'],[304,152,156,84,'p','types.ts']].map(([x,y,w,h,c,t],i)=>an('pop',i*.14,bx(x,y,w,h,c)+tx(x+9,y+20,t,c==='k'?'class="inv"':''))).join('')+(links?['M95 80Q240 20 388 58','M95 80Q250 130 370 122','M95 80Q60 170 212 200'].map((d,i)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="10"/><path d="${d}" pathLength="1" class="l draw" stroke-width="4" style="--d:${1.2+i*.4}s"/>`).join('')+'<circle cx="95" cy="80" r="9" fill="#fff"/>':''),
+  /* Screenshots, one of them stamped */
+  shots: hot => () => [0,1,2,3,4,5].map(i=>{const x=22+(i%3)*150,y=10+Math.floor(i/3)*120;return an('pop',i*.25,bx(x,y,136,108)+bx(x,y,136,18,'k')+bx(x+12,y+30,60,10,'g2')+bx(x+12,y+48,112,7,'track')+bx(x+12,y+61,90,7,'track')+bx(x+12,y+80,52,16,'k'))+(hot.includes(i)?an('stamp',2+i*.2,`<g transform="rotate(-12 ${x+68} ${y+58})">${bx(x+14,y+40,108,36,'k')}${tx(x+68,y+64,'SCAM','class="inv mid" font-weight="600" font-size="20"')}</g>`):'');}).join(''),
+  /* People, as cards */
+  cards: (list,hot) => () => list.map(([n,...ls],i)=>{const w=444/list.length,x=18+i*w;return an('pop',.2+i*.35,bx(x,24,w-12,196,i===hot?'k':'p')+`<circle cx="${x+w/2-6}" cy="78" r="34" fill="#fff" stroke="#111" stroke-width="2"/>`+at(x+w/2-30,52,48,'person')+tx(x+w/2-6,144,n,`class="mid ${i===hot?'inv':''}" font-weight="600" font-size="17"`)+ls.map((t,j)=>tx(x+w/2-6,170+j*22,t,`class="mid ${i===hot?'inv':''}"`)).join(''));}).join('')
+};
+
 /* ---------- How each app works: edit here ----------
-   parts: name: [column, row, label, small print]. steps: [from, to, heading, sentence]. */
+   parts: name: [column, row, label, small print, icon].
+   steps: [from, to, heading, sentence, [more detail], picture]. */
 const flows = {
-  pbx: {parts:{caller:[0,0,'Caller','desk phone or browser'],lb:[1,0,'Load balancer',''],edge:[2,0,'SIP edge','Kamailio'],callee:[3,0,'Called phone',''],search:[1,1,'Call search',''],log:[2,1,'Call history','PostgreSQL'],watch:[3,1,'Monitoring','Prometheus, Grafana']},
-    steps:[['caller','lb','Dial','Someone picks up a desk phone or opens a browser and starts a call.'],['lb','edge','Pick a server','The load balancer hands the call to one of the edge servers, a fleet that grew from 8 to 90.'],['edge','callee','Connect','The edge finds where the other phone is registered and rings it.'],['edge','log','Keep a record','Each call is written to the history.'],['log','search','Look it up','Searching that history takes 85 ms for 95 in 100 searches.'],['edge','watch','Watch it live','Measurements from the servers feed dashboards, which is how problems under load get traced.']]},
-  bug: {parts:{dev:[0,0,'Developer',''],api:[1,0,'Marketplace','website and API'],worker:[2,0,'Analysis','Slither, language model'],escrow:[0,1,'Bounty escrow','on the blockchain'],auditor:[1,1,'Auditor',''],box:[2,1,'Sandbox','Foundry, offline']},
-    steps:[['dev','api','Submit','A developer uploads a smart contract to be checked.'],['dev','escrow','Fund the bounty','They pay the bounty into a contract that holds the money, so nobody can spend it early.'],['api','worker','Find weak spots','Slither scans the code. A language model explains each finding in plain English, but never decides anything.'],['auditor','api','Prove it','An auditor puts down a deposit, claims the contract and uploads an exploit that shows a finding is real.'],['worker','box','Run the proof','The exploit runs with no network access. The finding counts only if it works.'],['escrow','auditor','Pay out','If the developer does not object in time, the bounty goes to the auditor. If they do, an arbiter decides, and a losing auditor forfeits half the deposit.']]},
-  road: {parts:{sit:[0,0,'Situation','written once'],gen:[1,0,'Scenario builder','Python'],label:[2,0,'Labeling rules','two ethical views'],check:[3,0,'Checks',''],person:[0,1,'Participant',''],site:[1,1,'Study website','Next.js'],db:[2,1,'Answers','PostgreSQL']},
-    steps:[['sit','gen','Write once','Each driving situation is written once, then expanded into many scenarios that differ by one detail at a time.'],['gen','label','Label','Rules mark the right action for each scenario twice: from a utilitarian view and from a Kantian one.'],['label','check','Double-check','A separate script works the labels out again without using the first one.'],['person','site','Join the study','A participant gives consent, signs in and takes a short comprehension check.'],['site','person','Judge the dilemmas','The site shows 50 dilemmas one at a time, in an order shuffled for that person.'],['site','db','Save each answer','Answers are stored at once under an anonymous code, so people can leave and pick up where they stopped.']]},
-  map: {parts:{repo:[0,0,'Your code','folder or GitHub'],scan:[1,0,'File scan','Python'],find:[2,0,'Import finder',''],page:[2,1,'Map page','one HTML file'],you:[1,1,'You','']},
-    steps:[['repo','scan','Point it at a project','Give it a folder or a GitHub repository. It lists the files and counts their lines.'],['scan','find','Follow the imports','It reads each file’s imports and works out which file every one points to.'],['find','page','Draw the map','Files become blocks inside their folders, saved as one page that works offline.'],['page','you','Explore','Select a file to see what it uses, what uses it and what a change could reach.']]},
-  lock: {parts:{feed:[0,0,'Certificate feed','new websites, live'],scan:[1,0,'Keyword scan','Python'],filter:[2,0,'Filter',''],shot:[2,1,'Screenshots','Selenium'],review:[1,1,'Manual review','']},
-    steps:[['feed','scan','Watch','Every new website needs a certificate, so new certificates reveal new sites as they appear.'],['scan','filter','Look for clues','The address and code of each site are scanned for words that toll scams tend to use.'],['filter','shot','Narrow it down','Only sites that seem to impersonate EZ-Pass go on, and each one is photographed.'],['shot','review','Decide','A person goes through the screenshots, which is much quicker than visiting every site.']]},
-  dots: {parts:{app:[0,0,'Mobile app','React Native'],fn:[1,0,'Server code','Cloud Functions'],rule:[2,0,'Permission check',''],data:[2,1,'Community data','Firebase'],all:[1,1,'Other members','']},
-    steps:[['app','fn','Post','Someone writes a post or comment in a community, and the app sends it to the server.'],['fn','rule','Check','The server decides whether that person may do this, so a modified app cannot get around it.'],['rule','data','Save','Allowed changes are stored.'],['data','all','Share','The rest of the community sees the update.']]},
-  tune: {parts:{student:[0,0,'Student',''],app:[1,0,'Web app','React'],hear:[2,0,'Audio analysis','FastAPI, Essentia'],score:[2,1,'Scoring rules','NumPy'],report:[1,1,'Report','Firebase'],teach:[0,1,'Instructors','']},
-    steps:[['student','app','Play','A student picks an instrument and records themselves playing.'],['app','hear','Listen','The recording goes to a service that measures pitch, rhythm, tone and how cleanly notes start.'],['hear','score','Score','Each measure gets a mark out of 100. If the student chose a known track, the notes are compared with it too.'],['score','report','Explain','Anything below 65 becomes a plain-language tip in the student’s report.'],['report','teach','Find a teacher','The report suggests instructors who teach that instrument at the student’s level.']]},
-  diary: {parts:{page:[0,0,'Diary page','photo'],cut:[1,0,'Line splitter','OpenCV'],model:[2,0,'Handwriting model','PyTorch'],text:[2,1,'Typed text',''],mood:[1,1,'Topics and moods','in progress']},
-    steps:[['page','cut','Photograph','A handwritten page goes in as a picture.'],['cut','model','Split into lines','The page is cut into single lines, because the model reads one line at a time.'],['model','text','Read','A model tuned on handwriting turns each line into text, with about 87% reliable page transcription.'],['text','mood','Look back','The goal is to follow topics and moods over time. A newer model that reads whole pages is under way.']]},
-  bell: {parts:{friend:[0,0,'A friend',''],discord:[1,0,'Discord',''],bot:[2,0,'The bot','Node.js'],set:[2,1,'Your settings',''],you:[0,1,'You','']},
-    steps:[['friend','discord','Join','A friend joins a voice channel on a shared server.'],['discord','bot','Notice','Discord tells the bot that someone joined, left or moved.'],['bot','set','Check your rules','The bot compares it with your settings: which channels, how many people and which VIPs.'],['bot','you','Message you','If everything matches, you get a direct message. You get another when the channel goes quiet.']]}
+  pbx: {parts:{caller:[0,0,'Caller','desk phone or browser','phone'],lb:[1,0,'Load balancer','','split'],edge:[2,0,'SIP edge','Kamailio','server'],callee:[3,0,'Called phone','','phone'],search:[1,1,'Call search','','search'],log:[2,1,'Call history','PostgreSQL','db'],watch:[3,1,'Monitoring','Prometheus, Grafana','chart']},
+    steps:[
+      ['caller','lb','Dial','Someone picks up a desk phone or opens a browser and starts a call.',['Up to 15,799 phones were registered with the system.','Browsers make calls too, using WebRTC.'],scene.form('New call',[['From','Front desk'],['To','Extension 204'],['Using','Web browser']],'Call')],
+      ['lb','edge','Pick a server','The load balancer hands the call to one of the edge servers.',['The fleet grew from 8 to 90 servers while live calls kept coming in.','Setting up a new server is automated, so growing did not mean building each one by hand.'],scene.fan('split','Load balancer',12,[1,5,9],'Edge')],
+      ['edge','callee','Connect','The edge works out where the other phone is and rings it.',['Every call in the system passed through this layer.','It carried 7.67 million calls in three and a half weeks, and 98.4% were answered.'],scene.ring('Front desk','Extension 204')],
+      ['edge','log','Keep a record','Each call is added to a searchable history.',['The history is what an office uses to answer “did they ring us back?”','With millions of calls, how it is stored decides how fast it can be searched.'],scene.table('Call history',['Time','From','To','Length'],[['09:14','Front desk','204','3:12'],['09:15','118','Outside','0:48'],['09:15','Outside','Sales','6:05'],['09:16','204','118','1:20']],0)],
+      ['log','search','Look it up','Searches that once kept people waiting now feel instant.',['The slowest searches took as long as 207 seconds.','After the team’s work, 95 in 100 searches finish within 85 milliseconds.'],scene.bars([['Before',100,'207 s'],['After',.3,'85 ms']])],
+      ['edge','watch','Watch it live','Dashboards show the health of the system while calls are running.',['One 20-minute spike refused about 47,000 calls.','The cause was a single load-balancer weight, and the fix was one line.'],scene.graph([[0,8],[14,11],[26,9],[36,14],[42,70],[48,92],[56,88],[62,24],[70,11],[84,9],[98,8]],'47,000 refused calls',284,34,'Refused calls over time')]]},
+  bug: {parts:{dev:[0,0,'Developer','','person'],api:[1,0,'Marketplace','website and API','web'],worker:[2,0,'Analysis','Slither, language model','lens'],escrow:[0,1,'Bounty escrow','on the blockchain','vault'],auditor:[1,1,'Auditor','','person'],box:[2,1,'Sandbox','Foundry, offline','box']},
+    steps:[
+      ['dev','api','Submit','A developer uploads a smart contract to be checked.',['A smart contract is a program that holds money, so a bug can be stolen from.','The upload goes into a queue for analysis.'],scene.form('Submit a contract',[['Contract','Vault.sol'],['Bounty','2 ETH'],['Deadline','14 days']],'Submit')],
+      ['dev','escrow','Fund the bounty','They pay the bounty into a contract that holds the money until there is a result.',['The developer signs the payment in their own wallet.','Three contracts share the work: one for the bounty, one for deposits and one for disputes.','Randomized tests check that no money is ever created or lost.'],scene.vault('2 ETH',['Held by code,','not by people'])],
+      ['api','worker','Find weak spots','Slither scans the code and flags anything suspicious.',['A language model then explains each finding in plain English.','The model only advises. It can never change a finding’s status or who gets paid.'],scene.code('Vault.sol',['function withdraw() public {','  uint amount = balance[msg.sender];','  msg.sender.call{value: amount}("");','  balance[msg.sender] = 0;','}'],[2],'Flagged: pays out before updating the balance')],
+      ['auditor','api','Claim and prove it','An auditor claims the contract and uploads an exploit that shows a finding is real.',['They first put down a deposit of at least 0.1 ETH, which discourages false claims.','A claim is exclusive but runs out, so nobody can sit on a contract.'],scene.code('Exploit.t.sol',['function testDrain() public {','  vault.deposit{value: 1 ether}();','  attacker.attack();','  assertEq(vaultBalance(), 0);','}'],[3],'The proof: the vault ends up empty')],
+      ['worker','box','Run the proof','The exploit is run in a sealed-off sandbox.',['It has no network access, because the exploit is code from a stranger.','The finding becomes Verified only if the exploit works.'],scene.term('sandbox, offline',['$ forge test','Compiling...','[PASS] testDrain()','Finding: Verified'])],
+      ['escrow','auditor','Pay out','If nobody objects in time, the bounty goes to the auditor.',['An arbiter has three days to rule on a dispute. With no ruling, the auditor wins.','An auditor who loses forfeits half their deposit.','A process watches the blockchain and keeps the website in step with it.'],scene.fork('Any objection?',['No','The escrow pays','the auditor.'],['Yes','An arbiter looks at','the proof and rules.'])]]},
+  road: {parts:{sit:[0,0,'Situation','written once','car'],gen:[1,0,'Scenario builder','Python','build'],label:[2,0,'Labeling rules','two ethical views','tag'],check:[3,0,'Checks','','tick'],person:[0,1,'Participant','','person'],site:[1,1,'Study website','Next.js','web'],db:[2,1,'Answers','PostgreSQL','db']},
+    steps:[
+      ['sit','gen','Write once','Each driving situation is written once, then expanded into many scenarios.',['Every situation becomes three scenes, at a high, middle and low level.','Each scene gets “twins” that differ from it by a single detail, so its effect can be measured.'],scene.road],
+      ['gen','label','Label','Rules pick an action for each scenario twice, once for each ethical view.',['The utilitarian rule picks the action with the least expected harm.','The Kantian rule first throws out actions that use someone as a means without their consent.','The rules never look at who the people are, only at the risks and at consent.'],scene.bars([['Brake',38,'0.38'],['Stay in lane',74,'0.74'],['Swerve left',22,'0.22'],['Swerve right',55,'0.55'],['Speed up',96,'0.96']])],
+      ['label','check','Double-check','A separate script works the labels out again without using the first one.',['A solver was also used to prove 8 properties of the rules.','It also found counterexamples in the previous version of the rules.'],scene.ticks(['Every record has the right shape','Twins change only what they should','Labels match a second calculation','No two scenarios share a code'])],
+      ['person','site','Join the study','A participant gives consent, signs in and reads a short introduction.',['The sign-in is turned into an anonymous code, so each person can answer only once.','Two practice questions check that the instructions made sense.'],scene.form('Before you start',[['Consent','I agree to take part'],['Sign in','Done'],['Practice','2 questions']],'Begin')],
+      ['site','person','Judge the dilemmas','The site shows the dilemmas one at a time.',['The order is shuffled for each person, and so is which question comes first.','Every dilemma is judged twice: under utilitarian ethics and under Kantian ethics.'],scene.fork('What should it do?',['Utilitarian','Which choice does','the least harm?'],['Kantian','Which choice uses','nobody as a means?'])],
+      ['site','db','Save each answer','Each answer is stored the moment it is given.',['People can leave and pick up where they stopped.','The time spent on each dilemma is recorded too.','Answers are final once sent.'],scene.table('Answers',['Person','Case','Answer','Time'],[['7f3a','98Z','Brake','41 s'],['7f3a','12K','Swerve','55 s'],['c20e','98Z','Brake','38 s'],['c20e','47B','Stay','62 s']],3)]]},
+  map: {parts:{repo:[0,0,'Your code','folder or GitHub','folder'],scan:[1,0,'File scan','Python','search'],find:[2,0,'Import finder','','link'],page:[2,1,'Map page','one HTML file','tree'],you:[1,1,'You','','person']},
+    steps:[
+      ['repo','scan','Point it at a project','Give it a folder or a GitHub repository.',['It lists the files and counts their lines.','Generated folders and lock files are skipped, so the map shows only what people wrote.'],scene.term('terminal',['$ python3 codemap.py my-app','Reading files...','Following imports...','Mapped 141 files'])],
+      ['scan','find','Follow the imports','It reads each file’s imports and works out which file every one points to.',['Shortcuts such as @/lib and packages inside the same project are followed too.','It understands about a dozen languages.'],scene.code('checkout.ts',['import { useState } from "react"','import { api } from "@/lib/api"','import { format } from "./money"','','export function Checkout() {'],[1,2],'Links inside the project')],
+      ['find','page','Draw the map','Files become blocks inside their folders.',['Bigger blocks have more lines. Darker ones are used by more files.','The result is one page that works offline and holds none of your code.'],scene.tree(false)],
+      ['page','you','Explore','Select a file to see everything it touches.',['One set of lines shows what it uses, the other what uses it.','Another view shows every file that a change could reach.'],scene.tree(true)]]},
+  lock: {parts:{feed:[0,0,'Certificate feed','new websites, live','cert'],scan:[1,0,'Keyword scan','Python','lens'],filter:[2,0,'Filter','rules of thumb','funnel'],shot:[2,1,'Screenshots','Selenium','camera'],review:[1,1,'Manual review','','person']},
+    steps:[
+      ['feed','scan','Watch','Secure websites need a certificate, and new certificates are listed publicly.',['That makes the list an early warning: a scam site shows up as soon as it is set up.','The pipeline follows it in real time.'],scene.table('New certificates',['Seen','Website'],[['10:02:11','garden-club.example'],['10:02:12','ezpass-pay-toll.example'],['10:02:12','maple-dental.example'],['10:02:14','my-recipes.example']],1)],
+      ['scan','filter','Look for clues','Each new site is searched for words that toll scams tend to use.',['The search covers the address and the page’s HTML, CSS and JavaScript.','Scam pages copy wording from the real EZ-Pass, which gives them away.'],scene.code('ezpass-pay-toll.example',['<title>E-ZPass unpaid toll</title>','<h1>Final notice</h1>','<p>Pay now to avoid a late fee</p>','<input name="card-number">','<button>Pay now</button>'],[0,3],'Two clues found')],
+      ['filter','shot','Narrow it down','Rules of thumb sort the likely scams from the harmless sites.',['An innocent site can mention tolls, so one word alone is not enough.','The browser opens each remaining site by itself and photographs the home page.'],scene.fork('Enough clues?',['Yes','Take a screenshot','for review.'],['No','Leave it out and','keep watching.'])],
+      ['shot','review','Decide','A person looks through the pictures and makes the final call.',['Scanning a page of screenshots is much quicker than visiting every site.','It is also safer, because nobody has to open a suspicious page.'],scene.shots([1,3])]]},
+  dots: {parts:{app:[0,0,'Mobile app','React Native','mobile'],fn:[1,0,'Server code','Cloud Functions','cloud'],rule:[2,0,'Permission check','','shield'],plan:[0,1,'Scheduler','','cal'],all:[1,1,'Other members','','people'],data:[2,1,'Community data','Firebase','db']},
+    steps:[
+      ['app','fn','Post','Someone writes a post in one of their communities.',['The same app runs on iPhone and Android.','Comments, likes, joining and leaving all go through the server in the same way.'],scene.form('New post',[['Community','Hiking club'],['Post','Sunrise walk, Saturday?']],'Post')],
+      ['fn','rule','Check','The server decides whether that person is allowed to do this.',['It checks for bans, and that people edit only what they may edit.','Because the check is not in the app, a modified app cannot get around it.'],scene.ticks(['Signed in','Member of this community','Not banned','Allowed to post here'])],
+      ['rule','data','Save','Allowed changes are stored.',['The app never writes to the shared data directly.','Communities, posts and comments each have their own set of actions.'],scene.table('Posts',['Community','Post','Likes'],[['Film night','Any requests?','12'],['Study group','Notes are up','7'],['Hiking club','Sunrise walk','0']],2)],
+      ['data','all','Share','The rest of the community sees it in their activity feed.',['Members can like, dislike and comment.'],scene.chat('Hiking club',[['Sunrise walk, Saturday?'],['I’m in! What time?']])],
+      ['app','plan','Make plans','A scheduler helps people agree on a time.',['Its three tabs hold suggestions, requests and responses.','A sheet slides up to propose a new time, with a date and time picker.','The calendar plays a small animation once a plan is set.'],scene.cards([['Suggestions','Sat 7:00','Sun 8:30'],['Requests','Mei asks','Sat 7:00?'],['Responses','3 say yes','Plan set']],2)]]},
+  tune: {parts:{student:[0,0,'Student','','person'],app:[1,0,'Web app','React','web'],hear:[2,0,'Audio analysis','FastAPI, Essentia','ear'],teach:[0,1,'Instructors','','people'],report:[1,1,'Report','Firebase','paper'],score:[2,1,'Scoring rules','NumPy','score']},
+    steps:[
+      ['student','app','Play','A student picks an instrument and records themselves playing.',['They can also choose a known track to be compared with.'],scene.form('New recording',[['Instrument','Guitar'],['Track','Any piece'],['Length','0:32']],'Record')],
+      ['app','hear','Listen','The recording goes to a service that takes the sound apart.',['It tracks the pitch, the beat, how clean the tone is and how clearly each note starts.','The service runs in a container on Google Cloud.'],scene.wave(['Pitch','Rhythm','Tone','Attack'])],
+      ['hear','score','Score','Each measure gets a mark out of 100, and the marks are combined.',['Different instruments are weighed differently: rhythm counts for more on the piano.','With a chosen track, the student’s notes are lined up with the original, even if they played slower.','Fixed rules replaced a planned machine learning model, to fit into 36 hours.'],scene.bars([['Pitch',82,'82'],['Steadiness',58,'58'],['Rhythm',74,'74'],['Tone',88,'88'],['Attack',61,'61']],65,'65: needs work')],
+      ['score','report','Explain','Weak spots become advice in plain language.',['Any mark below 65 turns into a practice tip.','The feedback can also be read aloud by a generated voice.'],scene.chat('Your report',[['Pitch wavers on long notes.','Try long-tone exercises.'],['Note starts are soft. Work on','clear, decisive attacks.']])],
+      ['report','teach','Find a teacher','The report ends with instructors worth contacting.',['Suggestions teach the same instrument and suit the student’s level.','Students can then book a lesson in the app.'],scene.cards([['Ana','Piano','Beginner'],['Leo','Guitar','Beginner'],['Sam','Guitar','Advanced']],1)]]},
+  diary: {parts:{page:[0,0,'Diary page','photo','diary'],cut:[1,0,'Line splitter','OpenCV','cut'],model:[2,0,'Handwriting model','TrOCR, PyTorch','brain'],mood:[1,1,'Topics and moods','in progress','mood'],text:[2,1,'Typed text','','paper']},
+    steps:[
+      ['page','cut','Photograph','A handwritten page goes in as a picture.',['It is turned into grays, then into pure black and white, so only the ink is left.'],scene.hand('page')],
+      ['cut','model','Split into lines','The page is cut into single lines, because the model reads one line at a time.',['The program counts the ink in every row of the picture.','Rows with almost no ink are the gaps between lines, so that is where it cuts.'],scene.hand('cut')],
+      ['model','text','Read','A handwriting model turns each line into typed text.',['It is Microsoft’s TrOCR, trained further on real diary pages.','About 87% of page transcription was reliable.'],scene.hand('read')],
+      ['text','mood','Look back','The goal is to see how topics and moods change over time.',['A newer model, DANIEL, reads the whole page at once, so no cutting is needed.','It also picks out names as it reads. This part is still in progress.'],scene.graph([[0,40],[12,52],[24,46],[36,68],[48,60],[60,30],[72,44],[84,72],[98,80]],'Mood',400,48,'January to December')]]},
+  bell: {parts:{friend:[0,0,'A friend','','person'],discord:[1,0,'Discord','','chat'],bot:[2,0,'The bot','Node.js','bot'],you:[0,1,'You','','person'],set:[2,1,'Your settings','','sliders']},
+    steps:[
+      ['friend','discord','Join','A friend drops into a voice channel on a shared server.',['It was made for a group whose schedules rarely line up, so chances to talk are easy to miss.'],scene.cards([['Mei','just joined','Lounge'],['Tom','in Lounge','for 5 min'],['You','away','']],0)],
+      ['discord','bot','Notice','Discord tells the bot that someone joined, left or moved.',['The bot reacts to each change as it happens, instead of checking every few minutes.','It runs around the clock on a cloud server and restarts itself if it stops.'],scene.term('voice activity',['LEAVE  Sam   from Music','JOIN   Tom   to Lounge','MOVE   Ali   to Games','JOIN   Mei   to Lounge'])],
+      ['bot','set','Check your rules','The bot compares the change with what you asked for.',['You choose the channels, how many people must be there (1 to 25) and which friends are VIPs.','Everyone has their own settings on every server.'],scene.ticks(['Channel: Lounge','At least 2 people there','A VIP is in the channel'])],
+      ['bot','you','Message you','If everything matches, you get a direct message.',['You hear again when another VIP joins, and when the channel goes quiet.','It remembers which channels are already active.'],scene.chat('Voice channel bot',[['Lounge has gone active with the','following VIPs: Mei'],['Lounge just went dormant!']])]]}
 };
 
 const K = '#111', W = '#fff', rect = (x,y,w,h,f,more='') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${more}/>`;
@@ -388,43 +547,56 @@ $('dlg').addEventListener('click', e => {
   flow = flows[p.art]; step = 0;
   $('vt').textContent = `How ${p.title} works`;
   $('code').innerHTML = p.code.map(([t,u])=>`<a href="${u}">${t}</a>`).join('');
-  $('steps').innerHTML = flow.steps.map(([,,h,t],i)=>`<li><button data-s="${i}"><b>${i+1}</b><span><strong>${h}</strong>${t}</span></button></li>`).join('');
-  $('viewer').showModal(); $('viewer').scrollTop = 0; goStep(0);
+  $('steps').innerHTML = flow.steps.map(([,,h],i)=>`<li><button data-s="${i}" aria-label="Step ${i+1}: ${h}"><b>${i+1}</b><span>${h}</span></button></li>`).join('');
+  $('viewer').showModal(); $('viewer').scrollTop = 0; goStep(0); play(!still.matches);
 });
-let flow = null, step = 0;
+let flow = null, step = 0, playing = false, turn = 0;
+const still = matchMedia('(prefers-reduced-motion:reduce)');
 const wrap = (t,n) => t.split(' ').reduce((a,w)=>{ const l = a[a.length-1]; if (l && (l+' '+w).length <= n) a[a.length-1] = l+' '+w; else a.push(w); return a; },[]);
 function drawFlow() {
   const el = $('flow'), W = el.clientWidth; if (!flow || !W) return;
-  const tall = W < 560, em = parseFloat(getComputedStyle(document.documentElement).fontSize)/16, at = Object.entries(flow.parts).map(([k,[c,q,l,d]])=>[k, tall?q:c, tall?c:q, l, d]);
-  const C = Math.max(...at.map(a=>a[1]))+1, R = Math.max(...at.map(a=>a[2]))+1, cw = W/C, w = Math.min(190, cw*(tall?.76:.66)), f = Math.min(tall?14:16, w/8.4)*Math.min(em,1.12), h = f*4.7, ch = h+(tall?46:100);
+  const tall = W < 620, em = parseFloat(getComputedStyle(document.documentElement).fontSize)/16, list = Object.entries(flow.parts).map(([k,[c,q,l,d,pic]])=>[k, tall?q:c, tall?c:q, l, d, pic]);
+  const C = Math.max(...list.map(a=>a[1]))+1, R = Math.max(...list.map(a=>a[2]))+1, cw = W/C, w = Math.min(200, cw*(tall?.76:.68)), f = Math.min(tall?14:16, w/8.6)*Math.min(em,1.12), pic = f*3, h = f*(tall?7.7:6.4), ch = h+(tall?46:58);
   el.setAttribute('viewBox', `0 0 ${W} ${R*ch}`); el.style.height = R*ch+'px';
-  const box = {}; at.forEach(([k,x,y])=>box[k]=[cw*(x+.5), ch*(y+.5)]);
+  const box = {}; list.forEach(([k,x,y])=>box[k]=[cw*(x+.5), ch*(y+.5)]);
   const pairs = {}; flow.steps.forEach(([a,b],i)=>(pairs[[a,b].sort()] ??= []).push(i));
   const [from,to] = flow.steps[step];
   const line = ([a,b],i) => {
-    const [x,y] = box[a], [u,v] = box[b], dx = u-x, dy = v-y, len = Math.hypot(dx,dy), twins = pairs[[a,b].sort()], turn = a < b ? 1 : -1;
-    const off = (twins.indexOf(i)-(twins.length-1)/2)*30*turn, ox = -dy/len*off, oy = dx/len*off;
+    const [x,y] = box[a], [u,v] = box[b], dx = u-x, dy = v-y, len = Math.hypot(dx,dy), twins = pairs[[a,b].sort()], side = a < b ? 1 : -1;
+    const off = (twins.indexOf(i)-(twins.length-1)/2)*30*side, ox = -dy/len*off, oy = dx/len*off;
     const cut = Math.min(dx ? (w/2+5)/Math.abs(dx) : 9, dy ? (h/2+5)/Math.abs(dy) : 9), on = i === step;
-    const p = [x+dx*cut+ox, y+dy*cut+oy, u-dx*cut+ox, v-dy*cut+oy].map(n=>n.toFixed(1)), mx = (+p[0]+ +p[2])/2, my = (+p[1]+ +p[3])/2;
-    return `<g class="${on?'now':'way'}"><path d="M${p[0]} ${p[1]}L${p[2]} ${p[3]}" marker-end="url(#${on?'tip-now':'tip'})"/><circle cx="${mx}" cy="${my}" r="11"/><text x="${mx}" y="${my+4.5}" font-size="13">${i+1}</text></g>`;
+    const p = [x+dx*cut+ox, y+dy*cut+oy, u-dx*cut+ox, v-dy*cut+oy].map(n=>n.toFixed(1)), mx = (+p[0]+ +p[2])/2, my = (+p[1]+ +p[3])/2, d = `M${p[0]} ${p[1]}L${p[2]} ${p[3]}`;
+    return `<g class="${on?'now':'way'}"><path d="${d}" marker-end="url(#${on?'tip-now':'tip'})"/>${on && !still.matches ? `<g class="note"><rect x="-11" y="-8" width="22" height="16"/><path d="M-11-8L0 2 11-8"/><animateMotion dur="1.6s" repeatCount="indefinite" path="${d}"/></g>` : `<circle cx="${mx}" cy="${my}" r="11"/><text x="${mx}" y="${my+4.5}" font-size="13">${i+1}</text>`}</g>`;
   };
   const order = flow.steps.map((_,i)=>i).sort((a,b)=>(a===step)-(b===step));
   const tip = (id,c) => `<marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4 0 8z" fill="${c}"/></marker>`;
-  el.innerHTML = `<defs>${tip('tip','var(--mid)')}${tip('tip-now','var(--ink)')}</defs>` + order.map(i=>line(flow.steps[i],i)).join('') + at.map(([k,,,l,d])=>{
-    const [x,y] = box[k], a = wrap(l, Math.floor(w/(f*.56))), b = d ? wrap(d, Math.floor(w/(f*.47))) : [], H = a.length*f*1.15+b.length*f*.95; let ty = y-H/2+f*.85;
-    return `<g class="part ${k===to?'to':k===from?'from':''}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}"/>${a.map(t=>{const o=`<text x="${x}" y="${ty}" font-size="${f}" font-weight="600">${t}</text>`;ty+=f*1.15;return o;}).join('')}${b.map(t=>{const o=`<text class="sm" x="${x}" y="${ty}" font-size="${f*.8}">${t}</text>`;ty+=f*.95;return o;}).join('')}</g>`;
-  }).join('');
+  el.innerHTML = `<defs>${tip('tip','var(--mid)')}${tip('tip-now','var(--ink)')}</defs>` + list.map(([k,,,l,d,name])=>{
+    const [x,y] = box[k], a = wrap(l, Math.floor(w/(f*.6))), b = d ? wrap(d, Math.floor(w/(f*.45))) : [], H = pic+f*.3+a.length*f*1.15+b.length*f*.95; let ty = y-H/2+pic+f*1.15;
+    return `<g class="part ${k===to?'to':k===from?'from':''}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}"/><svg class="art" x="${x-pic/2}" y="${y-H/2}" width="${pic}" height="${pic}" viewBox="0 0 64 64">${ico[name]}</svg>${a.map(t=>{const o=`<text x="${x}" y="${ty}" font-size="${f}" font-weight="600">${t}</text>`;ty+=f*1.15;return o;}).join('')}${b.map(t=>{const o=`<text class="sm" x="${x}" y="${ty}" font-size="${f*.8}">${t}</text>`;ty+=f*.95;return o;}).join('')}</g>`;
+  }).join('') + order.map(i=>line(flow.steps[i],i)).join('');
 }
 function goStep(n) {
   step = Math.max(0, Math.min(flow.steps.length-1, n));
-  $('steps').querySelectorAll('button').forEach((b,i)=>b.toggleAttribute('aria-current', i===step));
+  const [,,h,t,more,pic] = flow.steps[step];
+  $('steps').querySelectorAll('button').forEach((b,i)=>{ if (i === step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   $('back').disabled = step === 0; $('next').disabled = step === flow.steps.length-1;
+  $('say').innerHTML = `<h3>${step+1}. ${h}</h3><p>${t}</p><ul>${more.map(m=>`<li>${m}</li>`).join('')}</ul>`;
+  $('scene').innerHTML = pic();
   drawFlow();
 }
-$('steps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) goStep(+b.dataset.s); });
-$('back').addEventListener('click', () => goStep(step-1));
-$('next').addEventListener('click', () => goStep(step+1));
-$('viewer').addEventListener('keydown', e => { if (e.key === 'ArrowRight') goStep(step+1); else if (e.key === 'ArrowLeft') goStep(step-1); });
+/* Plays through the steps until the reader takes over */
+function play(on) {
+  clearTimeout(turn); playing = on;
+  $('play').textContent = on ? 'Pause' : 'Play';
+  if (on) turn = setTimeout(() => { if (step === flow.steps.length-1) return play(false); goStep(step+1); play(true); }, 9000);
+}
+const jump = n => { play(false); goStep(n); };
+$('play').addEventListener('click', () => { const on = !playing; if (on && step === flow.steps.length-1) goStep(0); play(on); });
+$('steps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) jump(+b.dataset.s); });
+$('back').addEventListener('click', () => jump(step-1));
+$('next').addEventListener('click', () => jump(step+1));
+$('viewer').addEventListener('keydown', e => { if (e.key === 'ArrowRight') jump(step+1); else if (e.key === 'ArrowLeft') jump(step-1); });
+$('viewer').addEventListener('close', () => { play(false); $('scene').innerHTML = $('flow').innerHTML = ''; });
 $('shut').addEventListener('click', () => $('viewer').close());
 const fo = new ResizeObserver(drawFlow); fo.observe($('flow').parentElement);
 $('dlg').addEventListener('click', e => { if (!peeked && (e.target === $('dlg') || e.target.id === 'close')) $('dlg').close(); });
