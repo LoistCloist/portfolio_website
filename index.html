@@ -98,7 +98,7 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 .bk li{margin:8px 0}
 .bk .btn{border:0}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:0 0 14px}
-.go a,#code a{font:600 1rem/44px var(--sans)}.go .try{padding:0 16px;border:1px solid var(--ink);text-decoration:none}.go .try:hover{background:var(--ink);color:var(--bg)}
+.go a,#code a{font:600 1rem/44px var(--sans)}
 .open,.walk button{min-height:44px;padding:0 20px;border:1px solid var(--ink);font:600 1rem var(--sans)}
 .open:hover,.bk:hover .open,.walk button:hover:enabled{background:var(--ink);color:var(--bg)}
 .bk{cursor:pointer}
@@ -147,6 +147,10 @@ figure{margin:0}figcaption{margin-top:8px}
 @keyframes press{50%{transform:scale(.94)}}@keyframes drop{60%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:1}from{transform:translateY(-70px);opacity:0}}@keyframes spin{to{transform:rotate(180deg)}}
 @keyframes scan{to{transform:translateY(170px);opacity:0}}@keyframes sweep{to{transform:translateX(414px)}}@keyframes beat{from{transform:scaleY(.45)}}@keyframes shake{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
 @keyframes wink{50%{opacity:.15}}@keyframes drive{from{transform:translateX(-140px)}}@keyframes walk{to{transform:translateY(34px)}}
+#inside{border-top:1px solid var(--ink);margin-top:36px;padding-top:24px}#inside h3{font-size:1.6rem;margin-bottom:8px}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;margin:12px 0}.pick a{font:600 1rem/44px var(--sans)}
+#which{display:flex;flex-wrap:wrap;gap:8px}#which:empty{display:none}#which button{min-height:44px;padding:0 16px;border:1px solid var(--ink);font:600 1rem var(--sans)}#which [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#frame iframe{display:block;width:100%;height:min(780px,calc(100dvh - 90px));min-height:640px;border:1px solid var(--ink)}#inside .ui{margin-top:10px}
 /* The same box beside a cover while the mouse is over it */
 dialog.peek{position:fixed;inset:auto;margin:0;z-index:6;max-height:calc(100dvh - 124px);overflow:auto;overscroll-behavior:contain}
 .peek .bk{grid-template-columns:120px minmax(0,1fr);gap:20px;padding:20px}
@@ -189,8 +193,7 @@ dialog.peek{position:fixed;inset:auto;margin:0;z-index:6;max-height:calc(100dvh 
 <header>
   <a class="me" href="#top">Hein Zarni Aung</a>
   <a class="sec" href="#about">About</a>
-  <a class="sec" href="#work">Work</a>
-  <a href="maps/index.html">Code maps</a>
+  <a href="#work">Work</a>
   <a class="sec" href="#experience">Experience</a>
   <a href="#contact">Contact</a>
   <button id="aa" aria-label="Text size and page colour" aria-expanded="false" aria-controls="type">Aa</button>
@@ -282,6 +285,13 @@ dialog.peek{position:fixed;inset:auto;margin:0;z-index:6;max-height:calc(100dvh 
       <figure><svg id="scene" viewBox="0 0 480 250" aria-hidden="true"></svg><figcaption class="ui">Names and sample values in the pictures are made up.</figcaption></figure>
       <div id="say"></div>
     </div>
+    <section id="inside" hidden>
+      <h3>Inside the code</h3>
+      <p>An interactive map of every file, grouped by its job. Select one to see what it does and what it connects to, or take the tour.</p>
+      <div class="pick"><div id="which" role="group" aria-label="Codebase"></div><a id="full">Open full page</a><a href="maps/index.html">See all my code maps</a></div>
+      <div id="frame"></div>
+      <p class="ui">Explanations were written by AI and may contain mistakes. Inspired by <a href="https://github.com/Lum1104/Understand-Anything">Understand Anything</a>.</p>
+    </section>
   </div>
 </dialog>
 
@@ -300,7 +310,7 @@ const projects = [
    text:'An AI-assisted marketplace for smart contract security, where auditors stake funds and bounties are held in escrow.',
    points:['Designed three Solidity contracts for staking, escrow and disputes, with fuzz tests that check funds are conserved.','Built the API’s on-chain layer: writes that are safe to repeat, an event indexer and a process that closes expired disputes.','Led the testing milestone, including end-to-end tests against a local Ethereum node, and fixed the bugs they found.'],
    stack:'Solidity, Foundry, TypeScript, Next.js, PostgreSQL, Playwright, Azure, Terraform'},
-  {title:'Self-Driving Ethics', kind:'Research', year:'2026 to now', art:'road', role:'Automotive Ethics Lab, scenario design and simulations', code:[['Study website on GitHub','https://github.com/LoistCloist/Codebook_UI'],['Scenarios on GitHub','https://github.com/heinzarniaung/ael-codebook-v4']], maps:[['Explore the website code','maps/Codebook_UI.html'],['Explore the scenario code','maps/ael-codebook-v4.html']],
+  {title:'Self-Driving Ethics', kind:'Research', year:'2026 to now', art:'road', role:'Automotive Ethics Lab, scenario design and simulations', code:[['Study website on GitHub','https://github.com/LoistCloist/Codebook_UI'],['Scenarios on GitHub','https://github.com/heinzarniaung/ael-codebook-v4']], maps:[['Study website','maps/Codebook_UI.html'],['Scenarios','maps/ael-codebook-v4.html']],
    text:'Research on how people judge self-driving-car dilemmas, from the rules that label each scenario to the website that runs the study.',
    points:['Proved 8 properties of the labeling rules with a solver, and found counterexamples in the previous version.','Generated and audited a dataset of 3,072 scenarios.','Built the study website: 50 dilemmas, anonymized sign-in, random order, and save and resume.'],
    stack:'Python, Z3, R, Next.js, TypeScript, PostgreSQL'},
@@ -492,7 +502,7 @@ $('books').innerHTML = projects.map((p,i)=>`<button data-i="${i}" aria-haspopup=
 let shownBook = null;
 const fillBook = b => {
   const p = projects[b.dataset.i];
-  $('dlg').innerHTML = `<div class="bk">${cover(p)}<div><h2 id="dt">${p.title}</h2><span class="ui">${meta(p)}. ${p.role}.</span><p>${p.text}</p><ul>${p.points.map(t=>`<li>${t}</li>`).join('')}</ul><p class="ui">Built with ${p.stack}</p><div class="go"><button class="open">See how it works</button>${(p.maps || []).map(([t,u])=>`<a class="try" href="${u}">${t}</a>`).join('')}${p.code.map(([t,u])=>`<a href="${u}">${t}</a>`).join('')}</div><button class="btn" id="close">Close book</button></div></div>`;
+  $('dlg').innerHTML = `<div class="bk">${cover(p)}<div><h2 id="dt">${p.title}</h2><span class="ui">${meta(p)}. ${p.role}.</span><p>${p.text}</p><ul>${p.points.map(t=>`<li>${t}</li>`).join('')}</ul><p class="ui">Built with ${p.stack}</p><div class="go"><button class="open">See how it works</button>${p.code.map(([t,u])=>`<a href="${u}">${t}</a>`).join('')}</div><button class="btn" id="close">Close book</button></div></div>`;
   $('dlg').scrollTop = 0; shownBook = p;
 };
 /* Mouse: hover opens the box beside the cover. Touch and keyboard: selecting a cover opens it centred. */
@@ -533,10 +543,19 @@ $('dlg').addEventListener('click', e => {
   if (peeked) unpeek(); else $('dlg').close();
   flow = flows[p.art]; step = 0;
   $('vt').textContent = `How ${p.title} works`;
-  $('code').innerHTML = [...(p.maps || []), ...p.code].map(([t,u])=>`<a href="${u}">${t}</a>`).join('');
+  $('code').innerHTML = p.code.map(([t,u])=>`<a href="${u}">${t}</a>`).join('');
   $('steps').innerHTML = flow.steps.map(([,,h],i)=>`<li><button data-s="${i}" aria-label="Step ${i+1}: ${h}"><b>${i+1}</b><span>${h}</span></button></li>`).join('');
+  $('inside').hidden = !p.maps;
+  if (p.maps) { $('which').innerHTML = p.maps.length > 1 ? p.maps.map(([t],i)=>`<button data-m="${i}">${t}</button>`).join('') : ''; $('which').onclick = e => { const b = e.target.closest('button'); if (b) codeMap(p, +b.dataset.m); }; codeMap(p, 0); }
   $('viewer').showModal(); $('viewer').scrollTop = 0; goStep(0); play(!still.matches);
 });
+/* The project's code map. Small screens get the link only, since the map needs the whole screen there. */
+function codeMap(p, n) {
+  const [t,u] = p.maps[n]; $('full').href = u;
+  $('which').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed', i === n));
+  $('full').textContent = innerWidth > 820 ? 'Open full page' : 'Open the code map';
+  $('frame').innerHTML = innerWidth > 820 ? `<iframe src="${u}#embed" title="Code map of ${p.title}${p.maps.length > 1 ? ', '+t : ''}"></iframe>` : '';
+}
 let flow = null, step = 0, playing = false, turn = 0;
 const still = matchMedia('(prefers-reduced-motion:reduce)');
 const wrap = (t,n) => t.split(' ').reduce((a,w)=>{ const l = a[a.length-1]; if (l && (l+' '+w).length <= n) a[a.length-1] = l+' '+w; else a.push(w); return a; },[]);
@@ -577,13 +596,15 @@ function play(on) {
   $('play').textContent = on ? 'Pause' : 'Play';
   if (on) turn = setTimeout(() => { if (step === flow.steps.length-1) return play(false); goStep(step+1); play(true); }, 9000);
 }
+/* Stop changing the page above once someone is reading the map */
+$('viewer').addEventListener('scroll', () => { if (playing && !$('inside').hidden && $('inside').getBoundingClientRect().top < innerHeight * .85) play(false); });
 const jump = n => { play(false); goStep(n); };
 $('play').addEventListener('click', () => { const on = !playing; if (on && step === flow.steps.length-1) goStep(0); play(on); });
 $('steps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) jump(+b.dataset.s); });
 $('back').addEventListener('click', () => jump(step-1));
 $('next').addEventListener('click', () => jump(step+1));
 $('viewer').addEventListener('keydown', e => { if (e.key === 'ArrowRight') jump(step+1); else if (e.key === 'ArrowLeft') jump(step-1); });
-$('viewer').addEventListener('close', () => { play(false); $('scene').innerHTML = $('flow').innerHTML = ''; });
+$('viewer').addEventListener('close', () => { if ($('viewer').open) return; play(false); $('scene').innerHTML = $('flow').innerHTML = $('frame').innerHTML = ''; });
 $('shut').addEventListener('click', () => $('viewer').close());
 const fo = new ResizeObserver(drawFlow); fo.observe($('flow').parentElement);
 $('dlg').addEventListener('click', e => { if (!peeked && (e.target === $('dlg') || e.target.id === 'close')) $('dlg').close(); });

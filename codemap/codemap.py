@@ -723,7 +723,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,350px);gap:24px;p
 #stage{position:relative;height:max(460px,calc(100vh - 178px));border:1px solid var(--line);border-radius:8px;overflow:hidden}
 canvas,#map{position:absolute;inset:0;width:100%;height:calc(100% - 60px)}canvas{cursor:grab;touch-action:none}
 #legend{position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:2px 4px;max-width:calc(100% - 180px)}#stage::after{content:"";position:absolute;inset:auto 0 60px;border-top:1px solid var(--line)}
-#legend button{display:flex;gap:7px;align-items:center;min-height:32px;padding:0 9px;background:var(--bg);border:1px solid var(--line);border-radius:16px;font-size:.85rem}#legend button:hover,#legend [aria-pressed=true]{border-color:var(--ink)}
+#legend button{display:flex;gap:6px;align-items:center;min-height:32px;padding:0 8px;background:var(--bg);border:1px solid var(--line);border-radius:16px;font-size:.85rem}#legend button:hover,#legend [aria-pressed=true]{border-color:var(--ink)}
 i.dot{flex:none;width:11px;height:11px;border-radius:50%;display:inline-block}
 #zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:4px}#zoom button{width:44px;height:44px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-size:1.2rem}#zoom #fit{font-size:.9rem}
 #scroll{position:absolute;inset:0;overflow:auto;padding:20px;background:var(--bg);z-index:1}
@@ -742,6 +742,7 @@ aside{height:max(460px,calc(100vh - 178px));overflow:auto;padding-right:4px}asid
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tags span{padding:2px 9px;border:1px solid var(--line);border-radius:12px;font-size:.82rem}
 .note{padding:10px 12px;background:var(--soft);border-radius:6px;margin-top:10px;font-size:.9rem}
 details{margin-top:14px}summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:600}pre{margin:0;overflow:auto;max-height:420px;padding:12px;background:var(--soft);border-radius:6px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+@media(min-width:901px) and (max-width:1240px){canvas,#map{height:calc(100% - 92px)}#stage::after{bottom:92px}}
 @media(max-width:900px){header,main{grid-template-columns:minmax(0,1fr)}#stage{height:66vh;min-height:420px}aside{height:auto}#tourgo{margin-left:0}canvas,#map{height:calc(100% - 140px)}#stage::after{bottom:140px}#legend{max-width:calc(100% - 20px);bottom:58px}#legend button{padding:0 7px}}
 </style>
 </head>
