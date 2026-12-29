@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hein Zarni Aung</title>
-<meta name="claude:search" content="A one-page personal portfolio website designed like a Kindle e-reader, entirely in black and white. Visitors read an about chapter, open projects shown as book covers in a library, explore maps of their code, see work history as a table of contents and copy a contact email. It has a dithered moonlit lake picture, adjustable text size, a white or black page and a reading progress bar.">
+<meta name="claude:search" content="A one-page personal portfolio website designed like a Kindle e-reader, entirely in black and white. Visitors read an about chapter, open projects shown as book covers in a library, step through diagrams of how each app works, see work history as a table of contents and copy a contact email. It has a dithered moonlit lake picture, adjustable text size, a white or black page and a reading progress bar.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
 <style>
 :root{color-scheme:light;--bg:light-dark(#f3f3f3,#0b0b0b);--ink:light-dark(#111,#e8e8e8);--mid:light-dark(#555,#a6a6a6);--line:light-dark(#bdbdbd,#444);--mark:light-dark(#d6d6d6,#3a3a3a);--serif:Literata,Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif}
@@ -97,15 +97,30 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 .bk ul{margin:14px 0;padding-left:1.2em}
 .bk li{margin:8px 0}
 .bk .btn{border:0}
-.bk .open{min-height:44px;margin-right:12px;padding:0 20px;border:1px solid var(--ink);font:600 1rem var(--sans)}
-.bk .open:hover,.has-map:hover .open{background:var(--ink);color:var(--bg)}
-.has-map .bk{cursor:pointer}
-/* Code map, over the whole page */
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:0 0 14px}
+.go a,#code a{font:600 1rem/44px var(--sans)}
+.open,.walk button{min-height:44px;padding:0 20px;border:1px solid var(--ink);font:600 1rem var(--sans)}
+.open:hover,.bk:hover .open,.walk button:hover:enabled{background:var(--ink);color:var(--bg)}
+.bk{cursor:pointer}
+/* How it works, over the whole page */
 #viewer{width:100vw;max-width:none;height:100dvh;max-height:none;border:0}
-#viewer[open]{display:flex;flex-direction:column}
-#viewer div{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px max(2.5vw,16px);border-bottom:1px solid var(--ink)}
-#viewer iframe{flex:1;width:100%;border:0}
+.vbar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;padding:4px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--ink)}
+#code{display:flex;flex-wrap:wrap;gap:0 24px}
 #shut{min-height:44px;padding:0;font:600 1rem var(--sans);text-decoration:underline;text-underline-offset:.2em}
+.vin{max-width:1180px;margin:auto;padding:32px max(5vw,16px) 48px;display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px clamp(24px,4vw,56px);align-items:start}
+.vin h2{grid-column:1/-1}
+figure{margin:0;position:sticky;top:76px}
+#flow{display:block;width:100%}
+#flow text{font-family:var(--serif);text-anchor:middle;fill:var(--ink)}
+.way path{fill:none;stroke:var(--mid);stroke-width:1.5}.way circle{fill:var(--bg);stroke:var(--mid)}
+.now path{fill:none;stroke:var(--ink);stroke-width:4}.now circle{fill:var(--ink)}#flow .now text,#flow .to text{fill:var(--bg)}
+.part rect{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}.from rect{stroke-width:4}.to rect{fill:var(--ink)}
+.walk{display:flex;gap:12px;margin-top:20px}.walk button:disabled{color:var(--mid);border-color:var(--line);cursor:default}
+#steps{list-style:none}
+#steps button{display:flex;gap:14px;width:100%;padding:12px;text-align:left;border-top:1px solid var(--line);line-height:1.45}
+#steps b{flex:none;width:26px;height:26px;border:1px solid var(--ink);border-radius:50%;text-align:center;font:600 .875rem/24px var(--sans)}
+#steps strong{display:block}
+#steps [aria-current]{background:var(--mark)}#steps [aria-current] b{background:var(--ink);color:var(--bg)}
 /* The same box beside a cover while the mouse is over it */
 dialog.peek{position:fixed;inset:auto;margin:0;z-index:6;max-height:calc(100dvh - 124px);overflow:auto;overscroll-behavior:contain}
 .peek .bk{grid-template-columns:120px minmax(0,1fr);gap:20px;padding:20px}
@@ -121,6 +136,7 @@ dialog.peek{position:fixed;inset:auto;margin:0;z-index:6;max-height:calc(100dvh 
 
 @media(max-width:1100px){.books{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:820px){
+ .vin{grid-template-columns:minmax(0,1fr)}figure{position:static}
  .cover{grid-template-columns:minmax(0,1fr);min-height:0}
  .pic{order:-1;height:44svh}
  .cover>div{padding:32px max(5vw,16px) 40px}
@@ -229,52 +245,83 @@ dialog.peek{position:fixed;inset:auto;margin:0;z-index:6;max-height:calc(100dvh 
 
 <div class="bar ui"><div id="fill"></div><span id="left"></span><span id="pct"></span></div>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
-<dialog id="viewer" aria-labelledby="vt"><div><button id="shut">Back to the library</button><span class="ui" id="vt"></span></div><iframe id="frame" title="Code map"></iframe></dialog>
+<dialog id="viewer" aria-labelledby="vt">
+  <div class="vbar"><button id="shut">Back to the library</button><nav id="code" aria-label="Code"></nav></div>
+  <div class="vin">
+    <h2 id="vt"></h2>
+    <figure><svg id="flow" role="img" aria-label="Diagram of the parts of the app, joined by numbered arrows. The numbered list describes each step."></svg>
+      <div class="walk"><button id="back">Back</button><button id="next">Next step</button></div></figure>
+    <ol id="steps"></ol>
+  </div>
+</dialog>
 
 <script>
 {
 const $ = id => document.getElementById(id);
 
 /* ---------- Projects: edit here ----------
-   art names a drawing below. map names a page in maps/, made with codemap.py. url is an optional link to the code or live project. */
+   art names a drawing and a walkthrough below. code lists links to repositories, if any. */
 const projects = [
-  {title:'Cloud PBX', kind:'Phone system', year:'2026', art:'pbx', role:'SIP edge and infrastructure lead', url:'',
+  {title:'Cloud PBX', kind:'Phone system', year:'2026', art:'pbx', role:'SIP edge and infrastructure lead', code:[],
    text:'A hosted business phone system, run in graded production for three and a half weeks. I built the edge that every call passed through.',
    points:['Carried 7.67M calls, 98.4% of them answered, with up to 15,799 registered phones.','Traced about 47,000 refused calls in one 20-minute spike to a load-balancer weight, and fixed it with a one-line change.','Automated server setup and grew the fleet from 8 to 90 servers under live traffic.','With teammates, cut call-history search from as long as 207 s to 85 ms at p95.'],
    stack:'Kamailio, WebRTC, Redis, PostgreSQL, Docker, Linode, Prometheus, Grafana'},
-  {title:'Bug Bounty Marketplace', map:'bug-bounty', kind:'Security platform', year:'2026', art:'bug', role:'Smart contracts, on-chain backend and testing', url:'',
+  {title:'Bug Bounty Marketplace', kind:'Security platform', year:'2026', art:'bug', role:'Smart contracts, on-chain backend and testing', code:[['Code on GitHub','https://github.com/cse416-fa26-sixseven/bug-bounty-marketplace']],
    text:'An AI-assisted marketplace for smart contract security, where auditors stake funds and bounties are held in escrow.',
    points:['Designed three Solidity contracts for staking, escrow and disputes, with fuzz tests that check funds are conserved.','Built the API’s on-chain layer: writes that are safe to repeat, an event indexer and a process that closes expired disputes.','Led the testing milestone, including end-to-end tests against a local Ethereum node, and fixed the bugs they found.'],
    stack:'Solidity, Foundry, TypeScript, Next.js, PostgreSQL, Playwright, Azure, Terraform'},
-  {title:'Self-Driving Ethics', map:'study-website', kind:'Research', year:'2026 to now', art:'road', role:'Automotive Ethics Lab, scenario design and simulations', url:'',
+  {title:'Self-Driving Ethics', kind:'Research', year:'2026 to now', art:'road', role:'Automotive Ethics Lab, scenario design and simulations', code:[['Study website on GitHub','https://github.com/LoistCloist/Codebook_UI'],['Scenarios on GitHub','https://github.com/heinzarniaung/ael-codebook-v4']],
    text:'Research on how people judge self-driving-car dilemmas, from the rules that label each scenario to the website that runs the study.',
    points:['Proved 8 properties of the labeling rules with a solver, and found counterexamples in the previous version.','Generated and audited a dataset of 3,072 scenarios.','Built the study website: 50 dilemmas, anonymized sign-in, random order, and save and resume.'],
    stack:'Python, Z3, R, Next.js, TypeScript, PostgreSQL'},
-  {title:'Code Map', map:'bug-bounty', demo:true, kind:'Developer tool', year:'2026', art:'map', role:'Personal project', url:'https://github.com/LoistCloist/portfolio_website/tree/main/codemap',
+  {title:'Code Map', kind:'Developer tool', year:'2026', art:'map', role:'Personal project', code:[['Code on GitHub','https://github.com/LoistCloist/portfolio_website/tree/main/codemap']],
    text:'A command-line tool that turns any codebase into an interactive map, where every file is a block inside its folder and lines show what imports what.',
    points:['Follows imports across a dozen languages, including shared packages and path aliases.','Shows every file that a change could reach, and lists files that import each other in a loop.','Runs from one Python file with nothing to install, and saves the map as a single page that works offline.'],
    stack:'Python, JavaScript, SVG'},
-  {title:'Toll Scam Detection', kind:'Security research', year:'2025', art:'lock', role:'Ethos Lab, team of two', url:'',
+  {title:'Toll Scam Detection', kind:'Security research', year:'2025', art:'lock', role:'Ethos Lab, team of two', code:[],
    text:'A pipeline that watches newly issued website certificates in real time and flags domains that appear to impersonate EZ-Pass toll services.',
    points:['Scans the code and addresses of new sites for telltale keywords.','Filters the results and captures screenshots of likely scams to speed up manual review.'],
    stack:'Python, Selenium'},
-  {title:'Clustr', kind:'Mobile app', year:'', art:'dots', role:'Backend and interface, team of about eight', url:'',
+  {title:'Clustr', kind:'Mobile app', year:'', art:'dots', role:'Backend and interface, team of about eight', code:[],
    text:'A cross-platform social and scheduling app.',
    points:['Built the server side of communities, posts and comments, with permissions enforced away from the client.','Designed the scheduler, with its request tabs, reschedule sheet and date picker.','Added password reset and new-user onboarding logic.'],
    stack:'React Native, Firebase Cloud Functions'},
-  {title:'TuneAcademy', map:'tune-academy', kind:'Hackathon project', year:'', art:'tune', role:'Audio analysis and deployment', url:'',
+  {title:'TuneAcademy', kind:'Hackathon project', year:'', art:'tune', role:'Audio analysis and deployment', code:[['Code on GitHub','https://github.com/LoistCloist/brooklyn_hackathon_2026']],
    text:'An app that listens to a music student play, finds specific weaknesses and matches them with a suitable instructor. Built in 36 hours.',
    points:['Built the analysis of pitch, rhythm and tone from recorded performances.','Switched from a planned machine learning model to rule-based scoring to fit the time available.','Set up automatic testing and deployment.'],
    stack:'Python, Essentia, NumPy, FastAPI, React, GitHub Actions, Cloudflare Workers'},
-  {title:'Diary Handwriting', kind:'Machine learning', year:'in progress', art:'diary', role:'Personal project', url:'',
+  {title:'Diary Handwriting', kind:'Machine learning', year:'in progress', art:'diary', role:'Personal project', code:[],
    text:'Turning handwritten diary pages into text, so that topics and moods can be followed over time.',
    points:['Fine-tuned a handwriting model with my own line-splitting step, reaching about 87% reliable page transcription.','Now moving to a model that reads whole pages and picks out names and other entities directly.'],
    stack:'Python, PyTorch, Hugging Face Transformers, OpenCV'},
-  {title:'Voice Channel Monitor', map:'voice-monitor', kind:'Discord bot', year:'', art:'bell', role:'Personal project', url:'',
+  {title:'Voice Channel Monitor', kind:'Discord bot', year:'', art:'bell', role:'Personal project', code:[['Code on GitHub','https://github.com/LoistCloist/discord_vc_activity_bot']],
    text:'A bot that messages you when a friend joins a voice channel, made for a group whose schedules rarely line up.',
    points:['Supports VIP lists and separate thresholds for each server and user.','Reached 50 concurrent active users.'],
    stack:'Node.js, Discord.js, PM2, AWS'}
 ];
+
+/* ---------- How each app works: edit here ----------
+   parts: name: [column, row, label, small print]. steps: [from, to, heading, sentence]. */
+const flows = {
+  pbx: {parts:{caller:[0,0,'Caller','desk phone or browser'],lb:[1,0,'Load balancer',''],edge:[2,0,'SIP edge','Kamailio'],callee:[3,0,'Called phone',''],search:[1,1,'Call search',''],log:[2,1,'Call history','PostgreSQL'],watch:[3,1,'Monitoring','Prometheus, Grafana']},
+    steps:[['caller','lb','Dial','Someone picks up a desk phone or opens a browser and starts a call.'],['lb','edge','Pick a server','The load balancer hands the call to one of the edge servers, a fleet that grew from 8 to 90.'],['edge','callee','Connect','The edge finds where the other phone is registered and rings it.'],['edge','log','Keep a record','Each call is written to the history.'],['log','search','Look it up','Searching that history takes 85 ms for 95 in 100 searches.'],['edge','watch','Watch it live','Measurements from the servers feed dashboards, which is how problems under load get traced.']]},
+  bug: {parts:{dev:[0,0,'Developer',''],api:[1,0,'Marketplace','website and API'],worker:[2,0,'Analysis','Slither, language model'],escrow:[0,1,'Bounty escrow','on the blockchain'],auditor:[1,1,'Auditor',''],box:[2,1,'Sandbox','Foundry, offline']},
+    steps:[['dev','api','Submit','A developer uploads a smart contract to be checked.'],['dev','escrow','Fund the bounty','They pay the bounty into a contract that holds the money, so nobody can spend it early.'],['api','worker','Find weak spots','Slither scans the code. A language model explains each finding in plain English, but never decides anything.'],['auditor','api','Prove it','An auditor puts down a deposit, claims the contract and uploads an exploit that shows a finding is real.'],['worker','box','Run the proof','The exploit runs with no network access. The finding counts only if it works.'],['escrow','auditor','Pay out','If the developer does not object in time, the bounty goes to the auditor. If they do, an arbiter decides, and a losing auditor forfeits half the deposit.']]},
+  road: {parts:{sit:[0,0,'Situation','written once'],gen:[1,0,'Scenario builder','Python'],label:[2,0,'Labeling rules','two ethical views'],check:[3,0,'Checks',''],person:[0,1,'Participant',''],site:[1,1,'Study website','Next.js'],db:[2,1,'Answers','PostgreSQL']},
+    steps:[['sit','gen','Write once','Each driving situation is written once, then expanded into many scenarios that differ by one detail at a time.'],['gen','label','Label','Rules mark the right action for each scenario twice: from a utilitarian view and from a Kantian one.'],['label','check','Double-check','A separate script works the labels out again without using the first one.'],['person','site','Join the study','A participant gives consent, signs in and takes a short comprehension check.'],['site','person','Judge the dilemmas','The site shows 50 dilemmas one at a time, in an order shuffled for that person.'],['site','db','Save each answer','Answers are stored at once under an anonymous code, so people can leave and pick up where they stopped.']]},
+  map: {parts:{repo:[0,0,'Your code','folder or GitHub'],scan:[1,0,'File scan','Python'],find:[2,0,'Import finder',''],page:[2,1,'Map page','one HTML file'],you:[1,1,'You','']},
+    steps:[['repo','scan','Point it at a project','Give it a folder or a GitHub repository. It lists the files and counts their lines.'],['scan','find','Follow the imports','It reads each file’s imports and works out which file every one points to.'],['find','page','Draw the map','Files become blocks inside their folders, saved as one page that works offline.'],['page','you','Explore','Select a file to see what it uses, what uses it and what a change could reach.']]},
+  lock: {parts:{feed:[0,0,'Certificate feed','new websites, live'],scan:[1,0,'Keyword scan','Python'],filter:[2,0,'Filter',''],shot:[2,1,'Screenshots','Selenium'],review:[1,1,'Manual review','']},
+    steps:[['feed','scan','Watch','Every new website needs a certificate, so new certificates reveal new sites as they appear.'],['scan','filter','Look for clues','The address and code of each site are scanned for words that toll scams tend to use.'],['filter','shot','Narrow it down','Only sites that seem to impersonate EZ-Pass go on, and each one is photographed.'],['shot','review','Decide','A person goes through the screenshots, which is much quicker than visiting every site.']]},
+  dots: {parts:{app:[0,0,'Mobile app','React Native'],fn:[1,0,'Server code','Cloud Functions'],rule:[2,0,'Permission check',''],data:[2,1,'Community data','Firebase'],all:[1,1,'Other members','']},
+    steps:[['app','fn','Post','Someone writes a post or comment in a community, and the app sends it to the server.'],['fn','rule','Check','The server decides whether that person may do this, so a modified app cannot get around it.'],['rule','data','Save','Allowed changes are stored.'],['data','all','Share','The rest of the community sees the update.']]},
+  tune: {parts:{student:[0,0,'Student',''],app:[1,0,'Web app','React'],hear:[2,0,'Audio analysis','FastAPI, Essentia'],score:[2,1,'Scoring rules','NumPy'],report:[1,1,'Report','Firebase'],teach:[0,1,'Instructors','']},
+    steps:[['student','app','Play','A student picks an instrument and records themselves playing.'],['app','hear','Listen','The recording goes to a service that measures pitch, rhythm, tone and how cleanly notes start.'],['hear','score','Score','Each measure gets a mark out of 100. If the student chose a known track, the notes are compared with it too.'],['score','report','Explain','Anything below 65 becomes a plain-language tip in the student’s report.'],['report','teach','Find a teacher','The report suggests instructors who teach that instrument at the student’s level.']]},
+  diary: {parts:{page:[0,0,'Diary page','photo'],cut:[1,0,'Line splitter','OpenCV'],model:[2,0,'Handwriting model','PyTorch'],text:[2,1,'Typed text',''],mood:[1,1,'Topics and moods','in progress']},
+    steps:[['page','cut','Photograph','A handwritten page goes in as a picture.'],['cut','model','Split into lines','The page is cut into single lines, because the model reads one line at a time.'],['model','text','Read','A model tuned on handwriting turns each line into text, with about 87% reliable page transcription.'],['text','mood','Look back','The goal is to follow topics and moods over time. A newer model that reads whole pages is under way.']]},
+  bell: {parts:{friend:[0,0,'A friend',''],discord:[1,0,'Discord',''],bot:[2,0,'The bot','Node.js'],set:[2,1,'Your settings',''],you:[0,1,'You','']},
+    steps:[['friend','discord','Join','A friend joins a voice channel on a shared server.'],['discord','bot','Notice','Discord tells the bot that someone joined, left or moved.'],['bot','set','Check your rules','The bot compares it with your settings: which channels, how many people and which VIPs.'],['bot','you','Message you','If everything matches, you get a direct message. You get another when the channel goes quiet.']]}
+};
 
 const K = '#111', W = '#fff', rect = (x,y,w,h,f,more='') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${more}/>`;
 const seq = (n,f) => Array.from({length:n},(_,i)=>f(i)).join('');
@@ -299,8 +346,8 @@ $('books').innerHTML = projects.map((p,i)=>`<button data-i="${i}" aria-haspopup=
 let shownBook = null;
 const fillBook = b => {
   const p = projects[b.dataset.i];
-  $('dlg').innerHTML = `<div class="bk">${cover(p)}<div><h2 id="dt">${p.title}</h2><span class="ui">${meta(p)}. ${p.role}.</span><p>${p.text}</p><ul>${p.points.map(t=>`<li>${t}</li>`).join('')}</ul><p class="ui">Built with ${p.stack}</p>${p.url?`<p><a href="${p.url}">${/github\.com/.test(p.url)?'See the code':'Visit the project'}</a></p>`:''}${p.map?`<button class="open">${p.demo?'Open an example map':'Open the code map'}</button>`:''}<button class="btn" id="close">Close book</button></div></div>`;
-  $('dlg').classList.toggle('has-map', !!p.map); $('dlg').scrollTop = 0; shownBook = p;
+  $('dlg').innerHTML = `<div class="bk">${cover(p)}<div><h2 id="dt">${p.title}</h2><span class="ui">${meta(p)}. ${p.role}.</span><p>${p.text}</p><ul>${p.points.map(t=>`<li>${t}</li>`).join('')}</ul><p class="ui">Built with ${p.stack}</p><div class="go"><button class="open">See how it works</button>${p.code.map(([t,u])=>`<a href="${u}">${t}</a>`).join('')}</div><button class="btn" id="close">Close book</button></div></div>`;
+  $('dlg').scrollTop = 0; shownBook = p;
 };
 /* Mouse: hover opens the box beside the cover. Touch and keyboard: selecting a cover opens it centred. */
 let peeked = null, timer = 0;
@@ -333,17 +380,53 @@ $('books').addEventListener('click', e => {
   if (e.pointerType === 'mouse') { clearTimeout(timer); peek(b); return; }
   unpeek(); fillBook(b); $('dlg').showModal();
 });
-/* Selecting the box opens that project's code map */
+/* Selecting the box opens a walkthrough of how the app works */
 $('dlg').addEventListener('click', e => {
-  if (!shownBook?.map || !e.target.closest('.bk') || e.target.closest('a,#close') || String(getSelection())) return;
+  if (!shownBook || !e.target.closest('.bk') || e.target.closest('a,#close') || String(getSelection())) return;
   const p = shownBook;
   if (peeked) unpeek(); else $('dlg').close();
-  $('vt').textContent = p.demo ? 'Example: Bug Bounty Marketplace' : p.title;
-  $('frame').src = `maps/${p.map}.html#${black ? 'dark' : 'light'}`;
-  $('viewer').showModal();
+  flow = flows[p.art]; step = 0;
+  $('vt').textContent = `How ${p.title} works`;
+  $('code').innerHTML = p.code.map(([t,u])=>`<a href="${u}">${t}</a>`).join('');
+  $('steps').innerHTML = flow.steps.map(([,,h,t],i)=>`<li><button data-s="${i}"><b>${i+1}</b><span><strong>${h}</strong>${t}</span></button></li>`).join('');
+  $('viewer').showModal(); $('viewer').scrollTop = 0; goStep(0);
 });
+let flow = null, step = 0;
+const wrap = (t,n) => t.split(' ').reduce((a,w)=>{ const l = a[a.length-1]; if (l && (l+' '+w).length <= n) a[a.length-1] = l+' '+w; else a.push(w); return a; },[]);
+function drawFlow() {
+  const el = $('flow'), W = el.clientWidth; if (!flow || !W) return;
+  const tall = W < 560, em = parseFloat(getComputedStyle(document.documentElement).fontSize)/16, at = Object.entries(flow.parts).map(([k,[c,q,l,d]])=>[k, tall?q:c, tall?c:q, l, d]);
+  const C = Math.max(...at.map(a=>a[1]))+1, R = Math.max(...at.map(a=>a[2]))+1, cw = W/C, w = Math.min(190, cw*(tall?.76:.66)), f = Math.min(tall?14:16, w/8.4)*Math.min(em,1.12), h = f*4.7, ch = h+(tall?46:100);
+  el.setAttribute('viewBox', `0 0 ${W} ${R*ch}`); el.style.height = R*ch+'px';
+  const box = {}; at.forEach(([k,x,y])=>box[k]=[cw*(x+.5), ch*(y+.5)]);
+  const pairs = {}; flow.steps.forEach(([a,b],i)=>(pairs[[a,b].sort()] ??= []).push(i));
+  const [from,to] = flow.steps[step];
+  const line = ([a,b],i) => {
+    const [x,y] = box[a], [u,v] = box[b], dx = u-x, dy = v-y, len = Math.hypot(dx,dy), twins = pairs[[a,b].sort()], turn = a < b ? 1 : -1;
+    const off = (twins.indexOf(i)-(twins.length-1)/2)*30*turn, ox = -dy/len*off, oy = dx/len*off;
+    const cut = Math.min(dx ? (w/2+5)/Math.abs(dx) : 9, dy ? (h/2+5)/Math.abs(dy) : 9), on = i === step;
+    const p = [x+dx*cut+ox, y+dy*cut+oy, u-dx*cut+ox, v-dy*cut+oy].map(n=>n.toFixed(1)), mx = (+p[0]+ +p[2])/2, my = (+p[1]+ +p[3])/2;
+    return `<g class="${on?'now':'way'}"><path d="M${p[0]} ${p[1]}L${p[2]} ${p[3]}" marker-end="url(#${on?'tip-now':'tip'})"/><circle cx="${mx}" cy="${my}" r="11"/><text x="${mx}" y="${my+4.5}" font-size="13">${i+1}</text></g>`;
+  };
+  const order = flow.steps.map((_,i)=>i).sort((a,b)=>(a===step)-(b===step));
+  const tip = (id,c) => `<marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4 0 8z" fill="${c}"/></marker>`;
+  el.innerHTML = `<defs>${tip('tip','var(--mid)')}${tip('tip-now','var(--ink)')}</defs>` + order.map(i=>line(flow.steps[i],i)).join('') + at.map(([k,,,l,d])=>{
+    const [x,y] = box[k], a = wrap(l, Math.floor(w/(f*.56))), b = d ? wrap(d, Math.floor(w/(f*.47))) : [], H = a.length*f*1.15+b.length*f*.95; let ty = y-H/2+f*.85;
+    return `<g class="part ${k===to?'to':k===from?'from':''}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}"/>${a.map(t=>{const o=`<text x="${x}" y="${ty}" font-size="${f}" font-weight="600">${t}</text>`;ty+=f*1.15;return o;}).join('')}${b.map(t=>{const o=`<text class="sm" x="${x}" y="${ty}" font-size="${f*.8}">${t}</text>`;ty+=f*.95;return o;}).join('')}</g>`;
+  }).join('');
+}
+function goStep(n) {
+  step = Math.max(0, Math.min(flow.steps.length-1, n));
+  $('steps').querySelectorAll('button').forEach((b,i)=>b.toggleAttribute('aria-current', i===step));
+  $('back').disabled = step === 0; $('next').disabled = step === flow.steps.length-1;
+  drawFlow();
+}
+$('steps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) goStep(+b.dataset.s); });
+$('back').addEventListener('click', () => goStep(step-1));
+$('next').addEventListener('click', () => goStep(step+1));
+$('viewer').addEventListener('keydown', e => { if (e.key === 'ArrowRight') goStep(step+1); else if (e.key === 'ArrowLeft') goStep(step-1); });
 $('shut').addEventListener('click', () => $('viewer').close());
-$('viewer').addEventListener('close', () => { $('frame').src = 'about:blank'; });
+const fo = new ResizeObserver(drawFlow); fo.observe($('flow').parentElement);
 $('dlg').addEventListener('click', e => { if (!peeked && (e.target === $('dlg') || e.target.id === 'close')) $('dlg').close(); });
 
 /* ---------- Text size ---------- */
