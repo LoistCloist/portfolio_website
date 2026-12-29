@@ -62,7 +62,7 @@ mark{background:var(--mark);color:inherit;padding:.1em 0}
 /* Library */
 .lib{border-block:1px solid var(--ink)}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-bottom:32px}
-.books{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px clamp(16px,2.6vw,36px)}
+.books{display:grid;align-items:start;grid-template-columns:repeat(5,minmax(0,1fr));gap:36px clamp(16px,2.6vw,36px)}
 .books button{display:block;width:100%;padding:0;text-align:left}
 .books svg,dialog svg{display:block;width:100%;height:auto;border:1px solid var(--ink)}
 .books button:hover svg{outline:3px solid var(--ink)}
@@ -111,7 +111,7 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
  .pic{order:-1;height:44svh}
  .cover>div{padding:32px max(5vw,16px) 40px}
  .about,.end .in{grid-template-columns:minmax(0,1fr)}
- .books{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .books{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:560px){
  header .sec{display:none}
@@ -120,6 +120,7 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
  .jobs .row::after{display:none}
  .jobs .row span{display:block}
  .jobs .row span:last-child{font-size:1rem}
+ .books{grid-template-columns:repeat(2,minmax(0,1fr))}
  .bk{grid-template-columns:minmax(0,1fr);padding:20px}
  .bk svg{max-width:150px}
 }
@@ -233,6 +234,10 @@ const projects = [
    text:'Research on how people judge self-driving-car dilemmas, from the rules that label each scenario to the website that runs the study.',
    points:['Proved 8 properties of the labeling rules with a solver, and found counterexamples in the previous version.','Generated and audited a dataset of 3,072 scenarios.','Built the study website: 50 dilemmas, anonymized sign-in, random order, and save and resume.'],
    stack:'Python, Z3, R, Next.js, TypeScript, PostgreSQL'},
+  {title:'Code Map', kind:'Developer tool', year:'2026', art:'map', role:'Personal project', url:'https://github.com/LoistCloist/portfolio_website/tree/main/codemap',
+   text:'A command-line tool that turns any codebase into an interactive map, where every file is a block inside its folder and lines show what imports what.',
+   points:['Follows imports across a dozen languages, including shared packages and path aliases.','Shows every file that a change could reach, and lists files that import each other in a loop.','Runs from one Python file with nothing to install, and saves the map as a single page that works offline.'],
+   stack:'Python, JavaScript, SVG'},
   {title:'Toll Scam Detection', kind:'Security research', year:'2025', art:'lock', role:'Ethos Lab, team of two', url:'',
    text:'A pipeline that watches newly issued website certificates in real time and flags domains that appear to impersonate EZ-Pass toll services.',
    points:['Scans the code and addresses of new sites for telltale keywords.','Filters the results and captures screenshots of likely scams to speed up manual review.'],
@@ -262,6 +267,8 @@ const art = {
     +`<g fill="none" stroke-linecap="round" stroke-width="9"><path d="M28 112C30 220 120 210 124 154" stroke="#fff"/><path d="M172 112C176 250 80 300 76 196" stroke="#999"/><path d="M28 238C40 310 160 320 172 238" stroke="#fff"/></g>`,
   bug: rect(0,0,200,300,K)+`<g stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M62 164L34 148 26 124M56 198H20M64 230L38 248 32 276M138 164L166 148 174 124M144 198H180M136 230L162 248 168 276M88 116Q84 96 68 92M112 116Q116 96 132 92"/></g><ellipse cx="100" cy="204" rx="50" ry="68" fill="#fff"/><path d="M70 136a30 26 0 0 1 60 0z" fill="#fff"/><path d="M50 156Q100 136 150 156M100 148V272" stroke="#111" stroke-width="5" fill="none"/><g fill="#111"><circle cx="77" cy="184" r="9"/><circle cx="123" cy="184" r="9"/><circle cx="74" cy="222" r="11"/><circle cx="126" cy="222" r="11"/></g>`,
   road: rect(0,0,200,300,'#ddd')+`<g fill="none" stroke-linejoin="round"><path d="M100 310V220C100 170 40 170 40 76M100 220C100 170 160 170 160 76" stroke="#111" stroke-width="46"/><path d="M100 310V220C100 170 40 170 40 76M100 220C100 170 160 170 160 76" stroke="#fff" stroke-width="3" stroke-dasharray="13 11"/></g><rect x="82" y="236" width="36" height="58" rx="11" fill="#fff" stroke="#111" stroke-width="4"/><path d="M88 254q12-7 24 0l-3 11H91zM91 280h18l2 7H89z" fill="#111"/>`,
+  map: rect(0,0,200,300,W)+[[14,58,84,92,K],[104,58,82,42,'#ddd'],[104,106,38,44,'#999'],[148,106,38,44,'#ddd'],[14,156,38,60,'#ddd'],[58,156,40,60,'#999'],[14,222,84,64,'#ddd'],[104,156,82,82,'#ddd'],[104,244,38,42,K],[148,244,38,42,'#999']].map(b=>rect(...b)).join('')
+    +`<g fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="10"><path d="M56 104Q110 60 145 79M56 104Q130 120 145 197M56 104Q20 180 56 254"/></g><g stroke="#111" stroke-width="4"><path d="M56 104Q110 60 145 79M56 104Q130 120 145 197M56 104Q20 180 56 254"/></g></g><g fill="#111" stroke="#fff" stroke-width="3"><circle cx="145" cy="79" r="8"/><circle cx="145" cy="197" r="8"/><circle cx="56" cy="254" r="8"/></g><circle cx="56" cy="104" r="11" fill="#fff"/>`,
   lock: rect(0,0,200,300,W)+`<path d="M62 176V138a38 38 0 0 1 76 0v38" fill="none" stroke="#111" stroke-width="17"/>`+rect(38,170,124,100,K,'rx="8"')+`<circle cx="100" cy="209" r="13" fill="#fff"/><path d="M94 214h12l5 32H89z" fill="#fff"/>`,
   dots: rect(0,0,200,300,W)+`<g stroke="#111" stroke-width="4"><path d="M100 178L52 112M100 178L160 124M100 178L42 224M100 178L148 246" fill="none"/><circle cx="100" cy="178" r="38" fill="#111"/><circle cx="52" cy="112" r="21" fill="#fff"/><circle cx="160" cy="124" r="25" fill="#bbb"/><circle cx="42" cy="224" r="27" fill="#bbb"/><circle cx="148" cy="246" r="31" fill="#fff"/></g>`,
   tune: rect(0,0,200,300,K)+[22,46,84,60,118,160,132,92,144,104,56,76,30].map((h,i)=>rect(17+i*13,186-h/2,7,h,W)).join(''),
@@ -276,7 +283,7 @@ $('books').innerHTML = projects.map((p,i)=>`<button data-i="${i}" aria-haspopup=
 $('books').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const p = projects[b.dataset.i];
-  $('dlg').innerHTML = `<div class="bk">${cover(p)}<div><h2 id="dt">${p.title}</h2><span class="ui">${meta(p)}. ${p.role}.</span><p>${p.text}</p><ul>${p.points.map(t=>`<li>${t}</li>`).join('')}</ul><p class="ui">Built with ${p.stack}</p>${p.url?`<p><a href="${p.url}">Visit the project</a></p>`:''}<button class="btn" id="close">Close book</button></div></div>`;
+  $('dlg').innerHTML = `<div class="bk">${cover(p)}<div><h2 id="dt">${p.title}</h2><span class="ui">${meta(p)}. ${p.role}.</span><p>${p.text}</p><ul>${p.points.map(t=>`<li>${t}</li>`).join('')}</ul><p class="ui">Built with ${p.stack}</p>${p.url?`<p><a href="${p.url}">${/github\.com/.test(p.url)?'See the code':'Visit the project'}</a></p>`:''}<button class="btn" id="close">Close book</button></div></div>`;
   $('dlg').showModal();
 });
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg') || e.target.id === 'close') $('dlg').close(); });
