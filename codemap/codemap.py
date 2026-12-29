@@ -22,9 +22,9 @@ JS = {'.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts', '.vue', '.sv
 C = {'.c', '.h', '.cc', '.cpp', '.cxx', '.hpp', '.hh', '.ino', '.m', '.mm'}
 JVM = {'.java', '.kt', '.scala'}
 CODE = JS | C | JVM | {'.py', '.sol', '.go', '.rs', '.rb', '.gd', '.tf', '.cs', '.swift', '.php', '.dart', '.r',
-                       '.sh', '.sql', '.css', '.scss', '.html', '.lua', '.ex', '.exs', '.hs', '.jl', '.zig'}
+                       '.sh', '.sql', '.css', '.scss', '.html', '.lua', '.ex', '.exs', '.hs', '.jl', '.zig', '.qml'}
 OTHER = {'.md', '.mdx', '.json', '.yaml', '.yml', '.toml', '.txt', '.xml', '.ini', '.cfg', '.hcl', '.tfvars', '.mmd',
-         '.ipynb', '.tscn', '.tres', '.gradle', '.graphql', '.proto', '.prisma', '.tpl', '.qml'}
+         '.ipynb', '.tscn', '.tres', '.gradle', '.graphql', '.proto', '.prisma', '.tpl'}
 SKIP_DIRS = {'.git', 'node_modules', 'dist', 'build', '.next', 'out', 'target', 'vendor', '__pycache__', '.venv',
              'venv', 'coverage', '.idea', '.vscode', '.cache', '.terraform'}
 LOCKS = {'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'uv.lock', 'poetry.lock', 'cargo.lock', 'go.sum',
@@ -321,11 +321,12 @@ DEFS = {
     'gd': [(r'func\s+(\w+)', 'function'), (r'class_name\s+(\w+)', 'class')],
     'tf': [(r'(?:resource|data)\s+"[^"]+"\s+"([^"]+)"', 'resource'), (r'(?:module|variable|output)\s+"([^"]+)"', 'setting')],
     'sh': [(r'(?:function\s+)?(\w+)\s*\(\)\s*\{', 'function')],
+    'qml': [(r'\s*function\s+(\w+)', 'function'), (r'\s*signal\s+(\w+)', 'signal')],
     'sql': [(r'(?i)create\s+table\s+(?:if\s+not\s+exists\s+)?["`]?(\w+)', 'table')],
     'rb': [(r'\s*def\s+(?:self\.)?(\w+[?!]?)', 'function'), (r'\s*(?:class|module)\s+(\w+)', 'class')],
 }
 FAMILY = {**dict.fromkeys(JS, 'js'), **dict.fromkeys(C, 'c'), **dict.fromkeys(JVM, 'jvm'),
-          **{'.' + k: k for k in ('sol', 'go', 'rs', 'gd', 'tf', 'sh', 'sql', 'rb')}}
+          **{'.' + k: k for k in ('sol', 'go', 'rs', 'gd', 'tf', 'sh', 'sql', 'rb', 'qml')}}
 IDEAS = {
     'async': r'\basync\b.*(?:def|function|=>|\()|\bawait\s', 'decorator': r'^\s*@\w+[\w.]*(?:\(|$)',
     'generic': r'(?:function\s+\w+|class\s+\w+|interface\s+\w+|type\s+\w+)<\w', 'hook': r'\buse[A-Z]\w+\(',
@@ -407,7 +408,7 @@ def layer(f, kind):
         return 'infra'
     if ext == '.sql':
         return 'data'
-    if ext in ('.css', '.scss', '.html', '.tsx', '.jsx', '.vue', '.svelte'):
+    if ext in ('.css', '.scss', '.html', '.tsx', '.jsx', '.vue', '.svelte', '.qml'):
         return 'ui'
     if ext == '.sol':
         return 'infra' if 'script' in parts else 'logic'
@@ -772,7 +773,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const num = (n, one) => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`;
 const L = {ui:['Interface','What people see and touch: pages, components and styles.'],api:['API','Where requests come in: routes, handlers and servers.'],logic:['Core logic','The rules and decisions that make this project what it is.'],data:['Data','What gets stored, and the code that reads and writes it.'],shared:['Shared','Helpers, types and settings that other parts rely on.'],infra:['Infrastructure','Scripts and settings that build, deploy and run it.'],tests:['Tests','Code that checks the rest still works.'],docs:['Docs and config','Written guides and settings files.']};
 const IDEAS = {'async':['Async code','Starts slow work, such as a network request, and carries on instead of waiting for it.'],'decorator':['Decorators','A label above a function, starting with @, that adds behaviour without changing the function itself.'],'generic':['Generics','Code written once for many types, with the type filled in when it is used.'],'hook':['React hooks','Functions starting with “use” that give a component memory or connect it to something outside.'],'generator':['Generators','Functions that hand back results one at a time, so large lists never sit in memory whole.'],'context':['Context managers','A “with” block that tidies up for you, such as closing a file, even after an error.'],'inherit':['Inheritance','A class built on top of another one, reusing and adjusting what it does.'],'validate':['Schemas','A description of what valid data looks like, checked while the program runs.'],'event':['Events','Code that announces something happened, so other code can react without being called directly.'],'pattern':['Regular expressions','Short patterns that find or check pieces of text.']};
-const F = D.files.map((f, id) => ({id, ...f, name: f.path.split('/').slice(/\/(index|page|route|layout|main|variables|outputs|__init__|mod|styles)\.\w+$/.test(f.path) ? -2 : -1).join('/'), dir: f.path.split('/').slice(0, -1).join('/')}));
+const F = D.files.map((f, id) => ({id, ...f, name: f.path.split('/').slice(/\/(index|page|route|layout|main|variables|outputs|__init__|mod|styles|submission-\d+)\.\w+$/.test(f.path) ? -2 : -1).join('/'), dir: f.path.split('/').slice(0, -1).join('/')}));
 const col = {}; const colours = () => { for (const k of ['bg','ink','mid','line','out','in',...Object.keys(L)]) { const e = document.createElement('i'); e.style.color = `var(--${k})`; document.body.append(e); col[k] = getComputedStyle(e).color; e.remove(); } };
 let shown = [], ok = new Set(), out = [], inn = [], view = 'graph', level = 'simple', sel = null, impact = false, tour = -1;
 const changed = new Set(D.changed || []);
