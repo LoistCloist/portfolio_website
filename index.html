@@ -302,7 +302,7 @@ const $ = id => document.getElementById(id);
 /* ---------- Projects: edit here ----------
    art names a drawing and a walkthrough below. code lists links to repositories, maps lists code maps, if any. */
 const projects = [
-  {title:'Cloud PBX', kind:'Phone system', year:'2026', art:'pbx', role:'SIP edge and infrastructure lead', code:[],
+  {title:'Cloud PBX', kind:'Phone system', year:'2026', art:'pbx', role:'SIP edge and infrastructure lead', code:[], maps:[['Cloud PBX','maps/cloud-pbx.html']],
    text:'A hosted business phone system, run in graded production for three and a half weeks. I built the edge that every call passed through.',
    points:['Carried 7.67M calls, 98.4% of them answered, with up to 15,799 registered phones.','Traced about 47,000 refused calls in one 20-minute spike to a load-balancer weight, and fixed it with a one-line change.','Automated server setup and grew the fleet from 8 to 90 servers under live traffic.','With teammates, cut call-history search from as long as 207 s to 85 ms at p95.'],
    stack:'Kamailio, WebRTC, Redis, PostgreSQL, Docker, Linode, Prometheus, Grafana'},
