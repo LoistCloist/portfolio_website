@@ -54,7 +54,7 @@ details{margin-top:14px}summary{min-height:44px;line-height:44px;cursor:pointer;
 <style>.embed .home,.embed .fine{display:none!important}.embed header{padding-top:10px}</style>
 <script>
 /* Match the portfolio's page colour. Inside a project page, let the wheel scroll that page unless Ctrl or Cmd is held. */
-{ let dark = false; try { dark = localStorage.getItem('reader-page') === 'black'; } catch {}
+{ let dark = true; try { dark = localStorage.getItem('page-color') !== 'white'; } catch {}
 document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 if (location.hash === '#embed') { document.documentElement.classList.add('embed'); addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey && e.target.id === 'graph') e.stopImmediatePropagation(); }, true); } }
 </script>

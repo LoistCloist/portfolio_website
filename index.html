@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="black">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -631,15 +631,14 @@ $('more').addEventListener('click', () => { s++; setSize(); });
 document.addEventListener('click', e => { if (!e.target.closest('#type,#aa')) menu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('type').hidden) { menu(false); $('aa').focus(); } });
 
-/* ---------- Page colour: white paper, or inverted ---------- */
-let black = false;
-try { black = localStorage.getItem('reader-page') === 'black'; } catch {}
+/* ---------- Page colour: black unless the visitor picks white ---------- */
+let black = true;
+try { black = localStorage.getItem('page-color') !== 'white'; } catch {}
 const setPage = () => {
   document.documentElement.dataset.page = black ? 'black' : 'white';
   $('page').textContent = black ? 'White page' : 'Black page';
-  try { localStorage.setItem('reader-page', black ? 'black' : 'white'); } catch {}
 };
-$('page').addEventListener('click', () => { black = !black; setPage(); });
+$('page').addEventListener('click', () => { black = !black; setPage(); try { localStorage.setItem('page-color', black ? 'black' : 'white'); } catch {} });
 setPage();
 
 /* ---------- Reading progress ---------- */
