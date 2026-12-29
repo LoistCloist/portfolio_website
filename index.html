@@ -221,7 +221,7 @@ dialog.peek{position:fixed;inset:auto;margin:0;z-index:6;max-height:calc(100dvh 
       <div class="text">
         <h2>About me</h2>
         <p>My recent work sits where software meets production. In late 2026 I led the call-routing layer and infrastructure of a hosted phone system that carried <mark>7.67 million calls in three and a half weeks</mark>, and wrote the smart contracts behind a bug bounty marketplace.</p>
-        <p>I study computer science together with applied math and statistics, with a focus on data science, and graduate in December 2027. That second half shows up in my research, where I have used statistics to find out why people disagreed.</p>
+        <p>I study computer science together with applied math and statistics, with a focus on data science, and graduate in December 2027.</p>
         <p>Outside of class, I mentor international students.</p>
       </div>
       <dl class="dict">
@@ -313,8 +313,8 @@ const projects = [
    stack:'Solidity, Foundry, TypeScript, Next.js, PostgreSQL, Playwright, Azure, Terraform'},
   {title:'Self-Driving Ethics', kind:'Research', year:'2026 to now', art:'road', role:'Automotive Ethics Lab, scenario design and simulations', code:[['Study website on GitHub','https://github.com/LoistCloist/Codebook_UI'],['Scenarios on GitHub','https://github.com/heinzarniaung/ael-codebook-v4']], maps:[['Study website','maps/Codebook_UI.html'],['Scenarios','maps/ael-codebook-v4.html']],
    text:'Research on how people judge self-driving-car dilemmas, from the rules that label each scenario to the website that runs the study.',
-   points:['Proved 8 properties of the labeling rules with a solver, and found counterexamples in the previous version.','Generated and audited a dataset of 3,072 scenarios.','Built the study website: 50 dilemmas, anonymized sign-in, random order, and save and resume.'],
-   stack:'Python, Z3, R, Next.js, TypeScript, PostgreSQL'},
+   points:['Generated and audited a dataset of 3,072 scenarios.','Built the study website: 50 dilemmas, anonymized sign-in, random order, and save and resume.'],
+   stack:'Python, R, Next.js, TypeScript, PostgreSQL'},
   {title:'Toll Scam Detection', kind:'Security research', year:'2025', art:'lock', role:'Ethos Lab, team of two', code:[],
    text:'A pipeline that watches newly issued website certificates in real time and flags domains that appear to impersonate EZ-Pass toll services.',
    points:['Scans the code and addresses of new sites for telltale keywords.','Filters the results and captures screenshots of likely scams to speed up manual review.'],
@@ -446,7 +446,7 @@ const flows = {
     steps:[
       ['sit','gen','Write once','Each driving situation is written once, then expanded into many scenarios.',['Every situation becomes three scenes, at a high, middle and low level.','Each scene gets “twins” that differ from it by a single detail, so its effect can be measured.'],scene.road],
       ['gen','label','Label','Rules pick an action for each scenario twice, once for each ethical view.',['The utilitarian rule picks the action with the least expected harm.','The Kantian rule first throws out actions that use someone as a means without their consent.','The rules never look at who the people are, only at the risks and at consent.'],scene.bars([['Brake',38,'0.38'],['Stay in lane',74,'0.74'],['Swerve left',22,'0.22'],['Swerve right',55,'0.55'],['Speed up',96,'0.96']])],
-      ['label','check','Double-check','A separate script works the labels out again without using the first one.',['A solver was also used to prove 8 properties of the rules.','It also found counterexamples in the previous version of the rules.'],scene.ticks(['Every record has the right shape','Twins change only what they should','Labels match a second calculation','No two scenarios share a code'])],
+      ['label','check','Double-check','A separate script works the labels out again without using the first one.',['It checks that every record has the right shape and that no two scenarios share a code.','It also checks that paired scenarios differ only where they should.'],scene.ticks(['Every record has the right shape','Twins change only what they should','Labels match a second calculation','No two scenarios share a code'])],
       ['person','site','Join the study','A participant gives consent, signs in and reads a short introduction.',['The sign-in is turned into an anonymous code, so each person can answer only once.','Two practice questions check that the instructions made sense.'],scene.form('Before you start',[['Consent','I agree to take part'],['Sign in','Done'],['Practice','2 questions']],'Begin')],
       ['site','person','Judge the dilemmas','The site shows the dilemmas one at a time.',['The order is shuffled for each person, and so is which question comes first.','Every dilemma is judged twice: under utilitarian ethics and under Kantian ethics.'],scene.fork('What should it do?',['Utilitarian','Which choice does','the least harm?'],['Kantian','Which choice uses','nobody as a means?'])],
       ['site','db','Save each answer','Each answer is stored the moment it is given.',['People can leave and pick up where they stopped.','The time spent on each dilemma is recorded too.','Answers are final once sent.'],scene.table('Answers',['Person','Case','Answer','Time'],[['7f3a','98Z','Brake','41 s'],['7f3a','12K','Swerve','55 s'],['c20e','98Z','Brake','38 s'],['c20e','47B','Stay','62 s']],3)]]},
